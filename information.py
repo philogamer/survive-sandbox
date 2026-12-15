@@ -10,6 +10,23 @@ settingscreen=pygame.Surface((1400,700), pygame.SRCALPHA)
 
 class Constore:
     def __init__(self):
-        
+        self.new=True        
 class Mapstore:
     def __init__(self):
+        self.characters=[]
+
+
+
+class Character:
+    def __init__(self,pos):
+        self.w=30
+        self.img='assets/character.png'
+        self.img=pygame.image.load(self.img).convert_alpha()
+        self.img=pygame.transform.scale(self.img,(self.w,self.w))
+        mid=pygame.Vector2(500,100)
+        self.pos=pygame.Vector2(pos%10,(pos-pos%10)/10)*(self.w+10)+mid
+        self.age=0
+        self.hunger=0
+        self.thirsty=0
+    def draw(self):
+        screen.blit(self.img,self.pos)

@@ -13,13 +13,19 @@ clock=pygame.time.Clock()
 
 running=True
 
+csto=fun.Constore()
+msto=fun.Mapstore()
+
+
 while running:
     dt=clock.tick(60)/1000
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running=False
-
-
+    if csto.new:
+        fun.born_first(msto,6)
+        csto.new=False
+    fun.draw(msto)
     
     
     
