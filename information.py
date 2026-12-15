@@ -15,6 +15,7 @@ class Mapstore:
     def __init__(self):
         self.characters=[]
         self.waters=[]
+        self.foods=[]
 
 
 class Character:
@@ -36,6 +37,17 @@ class Water:
         self.w=width
         self.h=height
         self.img='assets/water.png'
+        self.img=pygame.image.load(self.img).convert_alpha()
+        self.img=pygame.transform.scale(self.img,(self.w,self.h))
+        self.pos=pos
+    def draw(self):
+        screen.blit(self.img,self.pos)
+
+class Food:
+    def __init__(self,pos):
+        self.w=30
+        self.h=30
+        self.img='assets/food.png'
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.h))
         self.pos=pos

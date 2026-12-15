@@ -14,6 +14,8 @@ def draw(msto):
     screen.fill((0,0,0))
     for i in msto.waters:
         i.draw()
+    for i in msto.foods:
+        i.draw()
     for i in msto.characters:
         i.draw()
 
@@ -45,5 +47,12 @@ def born_water(msto,size):
             if i in gacha_x: gacha_x.remove(i)
         for i in range(y,y+width+1):
             if i in gacha_y: gacha_y.remove(i)
-            
+
         a+=width*heigth
+
+def born_food(msto,number):
+    a=0
+    while a<number:
+        pos=pygame.Vector2(random.randint(0,1400),random.randint(0,700))
+        msto.foods.append(Food(pos))
+        a+=1
