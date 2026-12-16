@@ -17,20 +17,63 @@ class Mapstore:
         self.waters=[]
         self.foods=[]
 
-
 class Character:
     def __init__(self,pos):
+        #setup
         self.w=30
         self.img='assets/character.png'
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.w))
         mid=pygame.Vector2(550,100)
-        self.pos=pygame.Vector2(pos%10,(pos-pos%10)/10)*(self.w+10)+mid
-        self.age=0
-        self.hunger=0
-        self.thirsty=0
+        self.x=pos%10*(self.w+10)+mid.x
+        self.y=(pos-pos%10)/10*(self.w+10)+mid.y
+        self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
+        
+        #stable
+        self.max_speed=100
+        self.speed=self.max_speed
+        self.view=60
+        self.nerf_ratio=0.7
+        
+        #feel
+        self.feel_full_food=5
+        self.feel_full_water=0
+        self.bad_hungry=1
+        self.bad_thirsty=0
+        self.feel_hungry=3
+        self.feel_thirsty=0
+        
+        #decision
+        self.direction=pygame.Vector2(0,0)
+        
+        #action
+        self.eating=False
+        self.drinking=False
+        
+        #state
+        self.food=3
+        self.water=0
+        
+        #enery cost
+        self.normal_food_cost=0.1
+        self.normal_water_cost=0.05
+        self.ratio_move_cost=1.5
+        
+        #setup
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
     def draw(self):
         screen.blit(self.img,self.pos)
+        pygame.draw.rect(screen,(255,0,0),self.rect,1)
+        pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
+    def update(self):
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
+    def move(self,dt):
+        velocity=self.speed*self.direction
+        self.pos+=velocity*dt
+        self.update()
+        
 
 class Water:
     def __init__(self,pos,width,height):
@@ -46,10 +89,10 @@ class Water:
 class Food:
     def __init__(self,pos):
         self.w=30
-        self.h=30
         self.img='assets/food.png'
         self.img=pygame.image.load(self.img).convert_alpha()
-        self.img=pygame.transform.scale(self.img,(self.w,self.h))
+        self.img=pygame.transform.scale(self.img,(self.w,self.w))
         self.pos=pos
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
     def draw(self):
         screen.blit(self.img,self.pos)

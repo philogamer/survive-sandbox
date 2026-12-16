@@ -25,8 +25,9 @@ while running:
     if csto.new:
         fun.born_first(msto,6)
         fun.born_water(msto,1400*700*0.05)
-        fun.born_food(msto,10)
+        fun.born_food(msto,50)
         csto.new=False
+    fun.life(msto,dt)
     fun.draw(msto)
     
     
