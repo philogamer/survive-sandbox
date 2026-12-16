@@ -37,14 +37,15 @@ class Character:
         
         #feel
         self.feel_full_food=5
-        self.feel_full_water=0
+        self.feel_full_water=4
         self.bad_hungry=1
-        self.bad_thirsty=0
+        self.bad_thirsty=0.5
         self.feel_hungry=3
-        self.feel_thirsty=0
+        self.feel_thirsty=2
         
         #decision
         self.direction=pygame.Vector2(0,0)
+        self.decided=False
         
         #action
         self.eating=False
@@ -52,7 +53,7 @@ class Character:
         
         #state
         self.food=3
-        self.water=0
+        self.water=3
         
         #enery cost
         self.normal_food_cost=0.1
@@ -64,8 +65,8 @@ class Character:
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
     def draw(self):
         screen.blit(self.img,self.pos)
-        pygame.draw.rect(screen,(255,0,0),self.rect,1)
-        pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
+        #pygame.draw.rect(screen,(255,0,0),self.rect,1)
+        #pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
     def update(self):
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
@@ -83,6 +84,8 @@ class Water:
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.h))
         self.pos=pos
+        self.center=pos+pygame.Vector2(self.w/2,self.h/2)
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.h)
     def draw(self):
         screen.blit(self.img,self.pos)
 
