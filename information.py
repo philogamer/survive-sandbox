@@ -16,6 +16,7 @@ class Mapstore:
         self.characters=[]
         self.waters=[]
         self.foods=[]
+        self.routine=5
 
 class Character:
     def __init__(self,pos,later_pos):

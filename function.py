@@ -200,7 +200,7 @@ def birth(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
     for i in msto.characters:
-        if i!=cha and i.birth_cooldown>=3:
+        if i!=cha and i.birth_cooldown>=3 and i.age>=i.birth_age and i.water>i.feel_thirsty and i.food>i.feel_hungry:
             if i.rect.colliderect(cha.rect):
                 birth=True
                 baby=Character(0,(i.pos+cha.pos)*0.5)
