@@ -59,10 +59,16 @@ def life(msto,dt):
     for i in msto.characters:
         if (not i.eating and i.food>i.feel_hungry) or (i.water<i.feel_thirsty and i.food>i.feel_hungry):
             thirsty(msto,i,dt)
+            print('thirst')
         else:
             hungry(msto,i,dt)
+            print('hun')
         i.water-=i.normal_water_cost*dt
         i.food-=i.normal_food_cost*dt
+        if i.food<=0:
+            print('by hun')
+        if i.water<=0:
+            print('by thirs')
         if i.food<=0 or i.water<=0:
             msto.characters.remove(i)
 def hungry(msto,character,dt):
@@ -106,6 +112,7 @@ def find_and_eat(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     if not eat:
         cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
+        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 
@@ -123,7 +130,6 @@ def thirsty(msto,character,dt):
         else:
             cha.speed=cha.max_speed
     if cha.water>=cha.feel_full_water:
-        print('yep')
         cha.drinking=False
 def find_and_drink(msto,cha,dt):
     drink=False
@@ -180,5 +186,6 @@ def find_and_drink(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     if not drink:
         cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
+        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)

@@ -1,6 +1,7 @@
 {
     "conventionalCommits.scopes": [
         "find to eat",
-        "find to drink"
+        "find to drink",
+        "live"
     ]
 }
