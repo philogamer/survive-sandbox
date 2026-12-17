@@ -57,18 +57,16 @@ def born_food(msto,number):
 
 def life(msto,dt):
     for i in msto.characters:
-        if (not i.eating and i.food>i.feel_hungry) or (i.water<i.feel_thirsty and i.food>i.feel_hungry):
-            thirsty(msto,i,dt)
-            print('thirst')
-        else:
-            hungry(msto,i,dt)
-            print('hun')
+        i.age+=dt
         i.water-=i.normal_water_cost*dt
         i.food-=i.normal_food_cost*dt
-        if i.food<=0:
-            print('by hun')
-        if i.water<=0:
-            print('by thirs')
+        if i.birth_cooldown<3: i.birth_cooldown+=dt
+        if i.age>=i.birth_age and i.water>i.feel_thirsty and i.food>i.feel_hungry:
+            if i.birth_cooldown>=3: birth(msto,i,dt)
+        elif (not i.eating and i.food>i.feel_hungry) or (i.water<i.feel_thirsty and i.food>i.feel_hungry):
+            thirsty(msto,i,dt)
+        else:
+            hungry(msto,i,dt)
         if i.food<=0 or i.water<=0:
             msto.characters.remove(i)
 def hungry(msto,character,dt):
@@ -189,3 +187,38 @@ def find_and_drink(msto,cha,dt):
         cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
+
+def birth(msto,cha,dt):
+    target=pygame.Vector2(-10,-10)
+    birth=False
+    if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0):
+        a,b,c,d=-1,1,-1,1
+        if cha.pos.x>=(1400-cha.w/2): b=0
+        if cha.pos.x<=(0+cha.w/2): a=0
+        if cha.pos.y<=(0+cha.w/2): c=0
+        if cha.pos.y>=(700-cha.w/2): d=0
+        loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
+        cha.direction=pygame.math.Vector2.normalize(loot)
+    for i in msto.characters:
+        if i!=cha and i.birth_cooldown>=3:
+            if i.rect.colliderect(cha.rect):
+                birth=True
+                msto.characters.append(Character((i.pos+cha.pos)*0.5))
+                cha.birth_cooldown=0
+                i.birth_cooldown=0
+                break
+            if i.rect.colliderect(cha.view_rect):
+                target=i.pos
+                break
+    if birth:
+        cha.direction=pygame.Vector2(0,0)
+    elif target!=pygame.Vector2(-10,-10):
+        cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+    if not birth:
+        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
+        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
+    if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
+    cha.move(dt)
+
+    
+    

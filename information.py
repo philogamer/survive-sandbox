@@ -34,6 +34,8 @@ class Character:
         self.speed=self.max_speed
         self.view=60
         self.nerf_ratio=0.7
+        self.birth_age=30
+        self.birth_cooldown=3
         
         #feel
         self.feel_full_food=5
@@ -54,6 +56,7 @@ class Character:
         #state
         self.food=3
         self.water=3
+        self.age=0
         
         #enery cost
         self.normal_food_cost=0.1
