@@ -18,7 +18,7 @@ class Mapstore:
         self.foods=[]
 
 class Character:
-    def __init__(self,pos):
+    def __init__(self,pos,later_pos):
         #setup
         self.w=30
         self.img='assets/character.png'
@@ -27,6 +27,9 @@ class Character:
         mid=pygame.Vector2(550,100)
         self.x=pos%10*(self.w+10)+mid.x
         self.y=(pos-pos%10)/10*(self.w+10)+mid.y
+        if later_pos!=pygame.Vector2(-1,-1):
+            self.x=later_pos.x
+            self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         
         #stable
@@ -45,6 +48,11 @@ class Character:
         self.feel_hungry=3
         self.feel_thirsty=2
         
+        #enery cost
+        self.normal_food_cost=0.1
+        self.normal_water_cost=0.05
+        self.ratio_move_cost=1.5
+        
         #decision
         self.direction=pygame.Vector2(0,0)
         self.decided=False
@@ -57,11 +65,6 @@ class Character:
         self.food=3
         self.water=3
         self.age=0
-        
-        #enery cost
-        self.normal_food_cost=0.1
-        self.normal_water_cost=0.05
-        self.ratio_move_cost=1.5
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)

@@ -24,7 +24,7 @@ def born_first(msto,number):
     a=0
     while a<number:
         pos=random.choice(gacha)
-        msto.characters.append(Character(pos))
+        msto.characters.append(Character(pos,pygame.Vector2(-1,-1)))
         gacha.remove(pos)
         a+=1
 def born_water(msto,size):
@@ -203,7 +203,9 @@ def birth(msto,cha,dt):
         if i!=cha and i.birth_cooldown>=3:
             if i.rect.colliderect(cha.rect):
                 birth=True
-                msto.characters.append(Character((i.pos+cha.pos)*0.5))
+                baby=Character(0,(i.pos+cha.pos)*0.5)
+                gen_diversity(baby,cha,i)
+                msto.characters.append(baby)
                 cha.birth_cooldown=0
                 i.birth_cooldown=0
                 break
@@ -219,6 +221,26 @@ def birth(msto,cha,dt):
         cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
-
+def gen_diversity(cha,parent_1,parent_2):
+    a=parent_1
+    b=parent_2
+    #stable
+    cha.max_speed=(a.max_speed+b.max_speed)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.speed=cha.max_speed
+    cha.view=(a.view+b.view)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.nerf_ratio=(a.nerf_ratio+b.nerf_ratio)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.birth_age=(a.birth_age+b.birth_age)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.birth_cooldown=(a.birth_cooldown+b.birth_cooldown)*0.5*(1+random.uniform(-0.01,0.01))
     
+    #feel
+    cha.feel_full_food=(a.feel_full_food+b.feel_full_food)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.feel_full_water=(a.feel_full_water+b.feel_full_water)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.bad_hungry=(a.bad_hungry+b.bad_hungry)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.bad_thirsty=(a.bad_thirsty+b.bad_thirsty)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.feel_hungry=(a.feel_hungry+b.feel_hungry)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.feel_thirsty=(a.feel_thirsty+b.feel_thirsty)*0.5*(1+random.uniform(-0.01,0.01))
     
+    #energy cost
+    cha.normal_food_cost=(a.normal_food_cost+b.normal_food_cost)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.normal_water_cost=(a.normal_water_cost+b.normal_water_cost)*0.5*(1+random.uniform(-0.01,0.01))
+    cha.ratio_move_cost=(a.ratio_move_cost+b.ratio_move_cost)*0.5*(1+random.uniform(-0.01,0.01))
