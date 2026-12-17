@@ -2,6 +2,7 @@
     "conventionalCommits.scopes": [
         "find to eat",
         "find to drink",
-        "live"
+        "live",
+        "stat that can inherit"
     ]
 }

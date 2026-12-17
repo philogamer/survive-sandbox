@@ -15,6 +15,7 @@ running=True
 
 csto=fun.Constore()
 msto=fun.Mapstore()
+info=fun.Info()
 
 
 while running:

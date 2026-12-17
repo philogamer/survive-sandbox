@@ -17,6 +17,51 @@ class Mapstore:
         self.waters=[]
         self.foods=[]
         self.routine=5
+        
+class Info:
+    def __init__(self):
+        self.moment_store={
+            #stable
+            'max_speed': 0,
+            'view': 0,
+            'nerf_ratio': 0,
+            'birth_age':0,
+            'birth_cooldown':0,
+            
+            #feel
+            'feel_full_food':0,
+            'feel_full_water':0,
+            'bad_hungry':0,
+            'bad_thirsty':0,
+            'feel_hungry':0,
+            'feel_thirsty':0,
+            
+            #energy cost
+            'normal_food_cost':0,
+            'normal_water_cost':0,
+            'ratio_move_cost':0,
+        }
+        self.list_store={
+            #stable
+            'max_speed': [],
+            'view': [],
+            'nerf_ratio': [],
+            'birth_age':[],
+            'birth_cooldown':[],
+            
+            #feel
+            'feel_full_food':[],
+            'feel_full_water':[],
+            'bad_hungry':[],
+            'bad_thirsty':[],
+            'feel_hungry':[],
+            'feel_thirsty':[],
+            
+            #energy cost
+            'normal_food_cost':[],
+            'normal_water_cost':[],
+            'ratio_move_cost':[],
+        }
 
 class Character:
     def __init__(self,pos,later_pos):
@@ -33,27 +78,28 @@ class Character:
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         
-        #stable
-        self.max_speed=100
-        self.speed=self.max_speed
-        self.view=60
-        self.nerf_ratio=0.7
-        self.birth_age=30
-        self.birth_cooldown=3
-        
-        #feel
-        self.feel_full_food=5
-        self.feel_full_water=4
-        self.bad_hungry=1
-        self.bad_thirsty=0.5
-        self.feel_hungry=3
-        self.feel_thirsty=2
-        
-        #enery cost
-        self.normal_food_cost=0.1
-        self.normal_water_cost=0.05
-        self.ratio_move_cost=1.5
-        
+        self.gen_stats={
+            #stable
+            'max_speed': 100,
+            'view': 60,
+            'nerf_ratio': 0.7,
+            'birth_age':30,
+            'birth_cooldown':3,
+            
+            #feel
+            'feel_full_food':5,
+            'feel_full_water':4,
+            'bad_hungry':1,
+            'bad_thirsty':0.5,
+            'feel_hungry':3,
+            'feel_thirsty':2,
+            
+            #energy cost
+            'normal_food_cost':0.1,
+            'normal_water_cost':0.05,
+            'ratio_move_cost':1.5,
+        }
+
         #decision
         self.direction=pygame.Vector2(0,0)
         self.decided=False
@@ -69,14 +115,14 @@ class Character:
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
-        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
     def draw(self):
         screen.blit(self.img,self.pos)
         #pygame.draw.rect(screen,(255,0,0),self.rect,1)
         #pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
     def update(self):
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
-        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.view/2,self.pos.y+self.w/2-self.view/2,self.view,self.view)
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
     def move(self,dt):
         velocity=self.speed*self.direction
         self.pos+=velocity*dt
