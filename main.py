@@ -24,15 +24,16 @@ while running:
         if event.type == pygame.QUIT:
             running=False
     msto.routine+=dt
-    if msto.routine>=2:
-        fun.born_food(msto,15)
-        msto.routine=0
     if csto.new:
         fun.born_first(msto,30)
         fun.born_water(msto,1400*700*0.1)
         csto.new=False
+    if msto.routine>=2:
+        fun.born_food(msto,15)
+        msto.routine=0
+        fun.take_average(msto,info)
     fun.life(msto,dt)
-    fun.draw(msto)
+    fun.draw(msto,info)
     
     
     

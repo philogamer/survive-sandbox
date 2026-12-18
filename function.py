@@ -10,7 +10,7 @@ font=pygame.font.Font('font.ttf',50)
 def write(text,font,color,position,screen):
     screen.blit(font.render(text,True,color),position)
 
-def draw(msto):
+def draw(msto,info):
     screen.fill((0,0,0))
     for i in msto.waters:
         i.draw()
@@ -18,11 +18,39 @@ def draw(msto):
         i.draw()
     for i in msto.characters:
         i.draw()
-def draw_graph(msto):
-    pass
+    draw_graph(info)
+def draw_graph(info):
+    line_list=[]
+    for i in range(len(info.list_store)):
+        key=list(info.list_store)[i]
+        if len(info.list_store[key])>20:info.list_store[key].pop(0)
+        max=0
+        for j in info.list_store[key]:
+            if j>max: max=j
+        a=0
+        for k in info.list_store[key]:
+            x=a*10+100
+            y=-k/max*350+500
+            if key=='number':line_list.append((x,y))
+            a+=1
+    
+    if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,3)
+
 def take_average(msto,info):
-    for i in msto.characters:
-        pass
+    for i in range(len(info.moment_store)):
+        key=list(info.list_store)[i]
+        info.moment_store[key]=0
+    average_ratio=1/(len(msto.characters))
+    for cha in msto.characters:
+        for i in range(len(cha.gen_stats)):
+            key=list(cha.gen_stats)[i]
+            info.moment_store[key]+=cha.gen_stats[key]*average_ratio
+    for i in range(len(info.list_store)):
+        key=list(info.list_store)[i]
+        if key=='number':
+            info.list_store[key].append(len(msto.characters))
+        else:
+            info.list_store[key].append(info.moment_store[key])
 
 def born_first(msto,number):
     gacha=list(range(0,30))
@@ -229,26 +257,10 @@ def birth(msto,cha,dt):
 def gen_diversity(cha,parent_1,parent_2):
     a=parent_1
     b=parent_2
-    #stable
-    cha.gen_stats['max_speed']=(a.gen_stats['max_speed']+b.gen_stats['max_speed'])*0.5*(1+random.uniform(-0.01,0.01))
+    for i in range(len(cha.gen_stats)):
+        key=list(cha.gen_stats)[i]
+        cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.01,0.01))
+    
     cha.speed=cha.gen_stats['max_speed']
-    cha.gen_stats['view']=(a.gen_stats['view']+b.gen_stats['view'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['nerf_ratio']=(a.gen_stats['nerf_ratio']+b.gen_stats['nerf_ratio'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['birth_age']=(a.gen_stats['birth_age']+b.gen_stats['birth_age'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['birth_cooldown']=(a.gen_stats['birth_cooldown']+b.gen_stats['birth_cooldown'])*0.5*(1+random.uniform(-0.01,0.01))
-    
-    #feel
-    cha.gen_stats['feel_full_food']=(a.gen_stats['feel_full_food']+b.gen_stats['feel_full_food'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['feel_full_water']=(a.gen_stats['feel_full_water']+b.gen_stats['feel_full_water'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['bad_hungry']=(a.gen_stats['bad_hungry']+b.gen_stats['bad_hungry'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['bad_thirsty']=(a.gen_stats['bad_thirsty']+b.gen_stats['bad_thirsty'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['feel_hungry']=(a.gen_stats['feel_hungry']+b.gen_stats['feel_hungry'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['feel_thirsty']=(a.gen_stats['feel_thirsty']+b.gen_stats['feel_thirsty'])*0.5*(1+random.uniform(-0.01,0.01))
-    
-    #energy cost
-    cha.gen_stats['normal_food_cost']=(a.gen_stats['normal_food_cost']+b.gen_stats['normal_food_cost'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['normal_water_cost']=(a.gen_stats['normal_water_cost']+b.gen_stats['normal_water_cost'])*0.5*(1+random.uniform(-0.01,0.01))
-    cha.gen_stats['ratio_move_cost']=(a.gen_stats['ratio_move_cost']+b.gen_stats['ratio_move_cost'])*0.5*(1+random.uniform(-0.01,0.01))
-    
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])

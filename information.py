@@ -40,8 +40,11 @@ class Info:
             'normal_food_cost':0,
             'normal_water_cost':0,
             'ratio_move_cost':0,
+            
+            'number':0,
         }
         self.list_store={
+            
             #stable
             'max_speed': [],
             'view': [],
@@ -61,6 +64,8 @@ class Info:
             'normal_food_cost':[],
             'normal_water_cost':[],
             'ratio_move_cost':[],
+            
+            'number':[],
         }
 
 class Character:
@@ -100,6 +105,7 @@ class Character:
             'ratio_move_cost':1.5,
         }
 
+        
         #decision
         self.direction=pygame.Vector2(0,0)
         self.decided=False
@@ -112,6 +118,7 @@ class Character:
         self.food=3
         self.water=3
         self.age=0
+        self.speed=self.gen_stats['max_speed']
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
