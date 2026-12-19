@@ -112,6 +112,7 @@ class Character:
         #decision
         self.direction=pygame.Vector2(0,0)
         self.decided=False
+        self.birth_cooldown=0
         
         #action
         self.eating=False

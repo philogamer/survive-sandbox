@@ -112,9 +112,9 @@ def life(msto,dt):
         i.age+=dt
         i.water-=i.gen_stats['normal_water_cost']*dt
         i.food-=i.gen_stats['normal_food_cost']*dt
-        if i.gen_stats['birth_cooldown']<3: i.gen_stats['birth_cooldown']+=dt
+        if i.birth_cooldown<i.gen_stats['birth_cooldown']: i.birth_cooldown+=dt
         if i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
-            if i.gen_stats['birth_cooldown']>=3: birth(msto,i,dt)
+            if i.birth_cooldown>=i.gen_stats['birth_cooldown']: birth(msto,i,dt)
         elif (not i.eating and i.food>i.gen_stats['feel_hungry']) or (i.water<i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']):
             thirsty(msto,i,dt)
         else:
@@ -252,14 +252,14 @@ def birth(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
     for i in msto.characters:
-        if i!=cha and i.gen_stats['birth_cooldown']>=3 and i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
+        if i!=cha and i.birth_cooldown>=i.gen_stats['birth_cooldown'] and i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
             if i.rect.colliderect(cha.rect):
                 birth=True
                 baby=Character(0,(i.pos+cha.pos)*0.5)
                 gen_diversity(baby,cha,i)
                 msto.characters.append(baby)
-                cha.gen_stats['birth_cooldown']=0
-                i.gen_stats['birth_cooldown']=0
+                cha.birth_cooldown=0
+                i.birth_cooldown=0
                 break
             if i.rect.colliderect(cha.view_rect):
                 target=i.pos
@@ -279,6 +279,8 @@ def gen_diversity(cha,parent_1,parent_2):
     for i in range(len(cha.gen_stats)):
         key=list(cha.gen_stats)[i]
         cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
+        if key=='nerf_ratio':
+            cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
     
     cha.speed=cha.gen_stats['max_speed']
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
