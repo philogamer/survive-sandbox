@@ -19,12 +19,14 @@ info=fun.Info()
 
 
 while running:
-    dt=clock.tick(60)/1000
+    dt=clock.tick(60)/1000*3
+    mouse_pos=pygame.mouse.get_pos()
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running=False
     msto.routine+=dt
     if csto.new:
+        fun.set_up(msto)
         fun.born_first(msto,30)
         fun.born_water(msto,1400*700*0.1)
         csto.new=False
@@ -32,6 +34,7 @@ while running:
         fun.born_food(msto,15)
         msto.routine=0
         fun.take_average(msto,info)
+    fun.button(msto,mouse_pos)
     fun.life(msto,dt)
     fun.draw(msto,info)
     

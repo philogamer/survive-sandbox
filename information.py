@@ -17,6 +17,9 @@ class Mapstore:
         self.waters=[]
         self.foods=[]
         self.routine=5
+        self.setting_button=None
+        self.buttons=[]
+        self.graph_on=False
         
 class Info:
     def __init__(self):
@@ -159,3 +162,40 @@ class Food:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
     def draw(self):
         screen.blit(self.img,self.pos)
+        
+        
+class Button:
+    def __init__(self,pos):
+        self.pos=pos
+        self.w=30
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
+        self.click_duration=0.5
+    def draw(self,on):
+        pygame.draw.ellipse(screen,(70,70,70),self.rect,3)
+        if on: pygame.draw.circle(screen,(70,70,70),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
+        
+show_graph_info={
+    
+    #stable
+    'max_speed':{'on':True,'script':'speed'},
+    'view':{'on':False,'script':'view range'},
+    'nerf_ratio':{'on':False,'script':'slow down ratio'},
+    'birth_age':{'on':False,'script':'age can born'},
+    'birth_cooldown':{'on':False,'script':'born recover'},
+    
+    #feel
+    'feel_full_food':{'on':False,'script':'full limit'},
+    'feel_full_water':{'on':False,'script':'adequate hydration limit'},
+    'bad_hungry':{'on':False,'script':'extreme hunger limit'},
+    'bad_thirsty':{'on':False,'script':'extreme thirst limit'},
+    'feel_hungry':{'on':False,'script':'hunger threshold'},
+    'feel_thirsty':{'on':False,'script':'thirst threshold'},
+    
+    #energy cost
+    'normal_food_cost':{'on':False,'script':'food consumption by time'},
+    'normal_water_cost':{'on':False,'script':'water consumption by time'},
+    'ratio_move_cost':{'on':False,'script':'consumption when moving'},
+    
+    'number':{'on':False,'script':'population size'},
+
+}

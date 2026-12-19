@@ -18,24 +18,36 @@ def draw(msto,info):
         i.draw()
     for i in msto.characters:
         i.draw()
-    draw_graph(info)
-def draw_graph(info):
-    line_list=[]
-    for i in range(len(info.list_store)):
-        key=list(info.list_store)[i]
-        if len(info.list_store[key])>20:info.list_store[key].pop(0)
-        max=0
-        for j in info.list_store[key]:
-            if j>max: max=j
-        a=0
-        for k in info.list_store[key]:
-            x=a*10+100
-            y=-k/max*350+500
-            if key=='number':line_list.append((x,y))
-            a+=1
+    draw_setting_screen(msto,info)
+def draw_setting_screen(msto,info):
     
-    if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,3)
-
+    settingscreen.fill((0,0,0,0))
+    if msto.graph_on:
+        msto.setting_button.draw(True)
+        key=''
+        for i in range(len(list(show_graph_info))):
+            name=list(show_graph_info)[i]
+            on=show_graph_info[name]['on']
+            if on: key=name
+            msto.buttons[i].draw(on)
+        draw_graph(info,key)
+    else:
+        msto.setting_button.draw(False)
+def draw_graph(info,key):
+    line_list=[]
+    if len(info.list_store[key])>60:info.list_store[key].pop(0)
+    max=0
+    for j in info.list_store[key]:
+        if j>max: max=j
+    a=0
+    for k in info.list_store[key]:
+        x=a*10+200
+        y=-k/max*350+500
+        line_list.append((x,y))
+        a+=1
+    if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,6)
+    pygame.draw.line(screen,(0,0,250),(190,500),(190,130),10)
+    pygame.draw.line(screen,(0,0,250),(190,500),(800,500),10)
 def take_average(msto,info):
     for i in range(len(info.moment_store)):
         key=list(info.list_store)[i]
@@ -52,6 +64,12 @@ def take_average(msto,info):
         else:
             info.list_store[key].append(info.moment_store[key])
 
+def set_up(msto):
+    for i in range(len(list(show_graph_info))):
+        x=1300
+        y=50+i*40
+        msto.buttons.append(Button(pygame.Vector2(x,y)))
+    msto.setting_button=Button(pygame.Vector2(1350,20))
 def born_first(msto,number):
     gacha=list(range(0,30))
     a=0
@@ -259,8 +277,25 @@ def gen_diversity(cha,parent_1,parent_2):
     b=parent_2
     for i in range(len(cha.gen_stats)):
         key=list(cha.gen_stats)[i]
-        cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.01,0.01))
+        cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
     
     cha.speed=cha.gen_stats['max_speed']
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])
+
+def button(msto,mouse_pos):
+    setting_button(msto,mouse_pos)
+    if msto.graph_on: choose_feature_on_graph(msto,mouse_pos)
+def choose_feature_on_graph(msto,mouse_pos):
+    for i in range(len(msto.buttons)):
+        a=msto.buttons[i]
+        if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
+            key=list(show_graph_info)[i]
+            for j in list(show_graph_info):
+                show_graph_info[j]['on']=False
+            show_graph_info[key]['on']=True
+        
+def setting_button(msto,mouse_pos):
+    a=msto.setting_button
+    if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
+        msto.graph_on=not msto.graph_on
