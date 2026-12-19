@@ -171,8 +171,8 @@ class Button:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.click_duration=0.5
     def draw(self,on):
-        pygame.draw.ellipse(screen,(70,70,70),self.rect,3)
-        if on: pygame.draw.circle(screen,(70,70,70),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
+        pygame.draw.ellipse(screen,(148,14,237),self.rect,3)
+        if on: pygame.draw.circle(screen,(148,14,237),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
         
 show_graph_info={
     
@@ -181,7 +181,7 @@ show_graph_info={
     'view':{'on':False,'script':'view range'},
     'nerf_ratio':{'on':False,'script':'slow down ratio'},
     'birth_age':{'on':False,'script':'age can born'},
-    'birth_cooldown':{'on':False,'script':'born recover'},
+    'birth_cooldown':{'on':False,'script':'born recover time'},
     
     #feel
     'feel_full_food':{'on':False,'script':'full limit'},

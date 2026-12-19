@@ -5,7 +5,7 @@ from information import *
 pygame.init()
 pygame.mixer.init()
 pygame.font.init()
-font=pygame.font.Font('font.ttf',50)
+font=pygame.font.Font('font.ttf',30)
 
 def write(text,font,color,position,screen):
     screen.blit(font.render(text,True,color),position)
@@ -30,12 +30,12 @@ def draw_setting_screen(msto,info):
             on=show_graph_info[name]['on']
             if on: key=name
             msto.buttons[i].draw(on)
+            write(show_graph_info[name]['script'],font,(148,14,237),(900,msto.buttons[i].pos.y-10),screen)
         draw_graph(info,key)
     else:
         msto.setting_button.draw(False)
 def draw_graph(info,key):
     line_list=[]
-    if len(info.list_store[key])>60:info.list_store[key].pop(0)
     max=0
     for j in info.list_store[key]:
         if j>max: max=j
@@ -63,10 +63,11 @@ def take_average(msto,info):
             info.list_store[key].append(len(msto.characters))
         else:
             info.list_store[key].append(info.moment_store[key])
+        if len(info.list_store[key])>60:info.list_store[key].pop(0)
 
 def set_up(msto):
     for i in range(len(list(show_graph_info))):
-        x=1300
+        x=850
         y=50+i*40
         msto.buttons.append(Button(pygame.Vector2(x,y)))
     msto.setting_button=Button(pygame.Vector2(1350,20))
