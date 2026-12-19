@@ -30,7 +30,7 @@ def draw_setting_screen(msto,info):
             on=show_graph_info[name]['on']
             if on: key=name
             msto.buttons[i].draw(on)
-            write(show_graph_info[name]['script'],font,(148,14,237),(900,msto.buttons[i].pos.y-10),screen)
+            write(show_graph_info[name]['script'],font,(240,240,240),(900,msto.buttons[i].pos.y-10),screen)
         draw_graph(info,key)
     else:
         msto.setting_button.draw(False)
@@ -110,8 +110,8 @@ def born_food(msto,number):
 def life(msto,dt):
     for i in msto.characters:
         i.age+=dt
-        i.water-=i.gen_stats['normal_water_cost']*dt
-        i.food-=i.gen_stats['normal_food_cost']*dt
+        i.water-=i.normal_water_cost*dt
+        i.food-=i.normal_food_cost*dt
         if i.birth_cooldown<i.gen_stats['birth_cooldown']: i.birth_cooldown+=dt
         if i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
             if i.birth_cooldown>=i.gen_stats['birth_cooldown']: birth(msto,i,dt)
@@ -161,8 +161,8 @@ def find_and_eat(msto,cha,dt):
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     if not eat:
-        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
-        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
+        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
+        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 
@@ -235,8 +235,8 @@ def find_and_drink(msto,cha,dt):
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     if not drink:
-        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
-        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
+        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
+        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 
@@ -269,8 +269,8 @@ def birth(msto,cha,dt):
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     if not birth:
-        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
-        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
+        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
+        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 def gen_diversity(cha,parent_1,parent_2):
@@ -281,6 +281,15 @@ def gen_diversity(cha,parent_1,parent_2):
         cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
         if key=='nerf_ratio':
             cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
+    
+    #energy cost
+    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400)*0.08
+    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400)*0.04
+    cha.ratio_move_cost=((cha.gen_stats['max_speed'])/100)*1.5
+    
+    cha.gen_stats['normal_food_cost']=cha.normal_food_cost
+    cha.gen_stats['normal_water_cost']=cha.normal_water_cost
+    cha.gen_stats['ratio_move_cost']=cha.ratio_move_cost
     
     cha.speed=cha.gen_stats['max_speed']
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)

@@ -107,7 +107,10 @@ class Character:
             'normal_water_cost':0.05,
             'ratio_move_cost':1.5,
         }
-
+        #energy cost
+        self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400)*0.08
+        self.normal_water_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400)*0.04
+        self.ratio_move_cost=((self.gen_stats['max_speed'])/100)*1.5
         
         #decision
         self.direction=pygame.Vector2(0,0)
@@ -172,8 +175,8 @@ class Button:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.click_duration=0.5
     def draw(self,on):
-        pygame.draw.ellipse(screen,(148,14,237),self.rect,3)
-        if on: pygame.draw.circle(screen,(148,14,237),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
+        pygame.draw.ellipse(screen,(80,255,140),self.rect,3)
+        if on: pygame.draw.circle(screen,(80,255,140),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
         
 show_graph_info={
     
