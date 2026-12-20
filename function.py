@@ -141,7 +141,7 @@ def hungry(msto,character,dt):
     if cha.food<cha.gen_stats['feel_full_food']:
         if cha.food<cha.gen_stats['feel_hungry'] or cha.eating:
             if not cha.eating: cha.direction=pygame.Vector2(0,0)
-            if cha.food<cha.gen_stats['bad_hungry']:
+            if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
                 cha.speed=cha.gen_stats['max_speed']*(1-cha.gen_stats['nerf_ratio'])
             else:
                 cha.speed=cha.gen_stats['max_speed']
@@ -188,7 +188,7 @@ def thirsty(msto,character,dt):
     if cha.water<cha.gen_stats['feel_full_water']:
         if cha.water<cha.gen_stats['feel_thirsty'] or cha.drinking:
             if not cha.drinking: cha.direction=pygame.Vector2(0,0)
-            if cha.water<cha.gen_stats['bad_thirsty']:
+            if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
                 cha.speed=cha.gen_stats['max_speed']*(1-cha.gen_stats['nerf_ratio'])
             else:
                 cha.speed=cha.gen_stats['max_speed']
