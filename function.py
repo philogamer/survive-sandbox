@@ -129,12 +129,15 @@ def life(msto,dt):
             msto.characters.remove(i)
 def memory(character,dt):
     cha=character
-    cha.memory_count+=dt
-    if cha.memory_count>=cha.gen_stats['memory_long']:
-        if cha.memory:cha.memory.pop(0)
-        cha.memory_count=0
+    for i in cha.memory_count_down:
+        num=cha.memory_count_down.index(i)
+        i+=dt
+        if i>=cha.gen_stats['memory_long']:
+            cha.memory.pop(num)
+            cha.memory_count_down.remove(i)
     if len(cha.memory)>round(cha.gen_stats['memory_capacity']):
         cha.memory.pop(0)
+        cha.memory_count_down.pop(0)
     
 def hungry(msto,character,dt):
     cha=character
@@ -229,7 +232,9 @@ def find_and_drink(msto,cha,dt):
             drink=True
             cha.water+=dt*10
             cha.decided=False
-            if cha.pos not in cha.memory: cha.memory.append(pygame.Vector2(cha.pos))
+            if cha.pos not in cha.memory: 
+                cha.memory.append(pygame.Vector2(cha.pos))
+                cha.memory_count_down.append(0)
             break
         if i.rect.colliderect(cha.view_rect) and not cha.decided:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)

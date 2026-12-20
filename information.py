@@ -138,7 +138,7 @@ class Character:
         #mind
         self.search_time=0
         self.memory=[]
-        self.memory_count=0
+        self.memory_count_down=[]
         
         #energy cost
         self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
