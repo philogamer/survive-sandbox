@@ -35,6 +35,7 @@ def draw_setting_screen(msto,info):
     else:
         msto.setting_button.draw(False)
 def draw_graph(info,key):
+    mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     line_list=[]
     max=0
     for j in info.list_store[key]:
@@ -46,8 +47,12 @@ def draw_graph(info,key):
         line_list.append((x,y))
         a+=1
     if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,6)
-    pygame.draw.line(screen,(0,0,250),(190,500),(190,130),10)
+    pygame.draw.line(screen,(0,0,250),(190,505),(190,130),10)
     pygame.draw.line(screen,(0,0,250),(190,500),(800,500),10)
+    for i in range(len(line_list)):
+        if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=5:
+            num=round(info.list_store[key][i],2)
+            write(str(num),font,(255,70,200),pygame.Vector2(line_list[i])-pygame.Vector2(20,50),screen)
 def take_average(msto,info):
     for i in range(len(info.moment_store)):
         key=list(info.list_store)[i]
