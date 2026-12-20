@@ -24,6 +24,16 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running=False
+        if event.type==pygame.MOUSEWHEEL and msto.graph_on:
+            a=0
+            for i in msto.buttons:
+                i.pos.y+=10*event.y
+                if i.pos.y<-60+a*40:
+                    i.pos.y=-40+a*40
+                if i.pos.y>10+a*40:
+                    i.pos.y=10+a*40
+                print(i.pos.y)
+                a+=1
     msto.routine+=dt
     if csto.new:
         fun.set_up(msto)

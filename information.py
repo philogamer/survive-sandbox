@@ -138,8 +138,8 @@ class Character:
         self.memory_count=0
         
         #energy cost
-        self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.01
-        self.normal_water_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.005
+        self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+int(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.01
+        self.normal_water_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+int(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.005
         self.ratio_move_cost=((self.gen_stats['max_speed'])/100)*1.5
         
         #decision
@@ -205,6 +205,7 @@ class Button:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.click_duration=0.5
     def draw(self,on):
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         pygame.draw.ellipse(screen,(80,255,140),self.rect,3)
         if on: pygame.draw.circle(screen,(80,255,140),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
         

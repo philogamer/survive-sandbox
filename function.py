@@ -66,6 +66,8 @@ def take_average(msto,info):
         key=list(info.list_store)[i]
         if key=='number':
             info.list_store[key].append(len(msto.characters))
+        elif key=='memory_capacity':
+            info.list_store[key].append(int(info.moment_store[key]))
         else:
             info.list_store[key].append(info.moment_store[key])
         if len(info.list_store[key])>60:info.list_store[key].pop(0)
@@ -309,7 +311,6 @@ def gen_diversity(cha,parent_1,parent_2):
         if key=='nerf_ratio':
             cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
     
-    cha.gen_stats['memory_capacity']=round(cha.gen_stats['memory_capacity'])
     cha.gen_stats['persistence']=max(cha.gen_stats['persistence'],0.5)
     cha.gen_stats['view']=max(cha.gen_stats['view'],cha.w)
     cha.gen_stats['feel_hungry']=min(cha.gen_stats['feel_full_food']-0.5,cha.gen_stats['feel_hungry'])
