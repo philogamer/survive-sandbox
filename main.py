@@ -31,7 +31,7 @@ while running:
         fun.born_water(msto,1400*700*0.1)
         csto.new=False
     if msto.routine>=2:
-        fun.born_food(msto,15)
+        if len(msto.foods)<200:fun.born_food(msto,30)
         msto.routine=0
         fun.take_average(msto,info)
     fun.button(msto,mouse_pos)

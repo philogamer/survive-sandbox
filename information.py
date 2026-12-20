@@ -43,7 +43,8 @@ class Info:
             'normal_food_cost':0,
             'normal_water_cost':0,
             'ratio_move_cost':0,
-            
+
+            'birth_cost':0,            
             'number':0,
         }
         self.list_store={
@@ -67,7 +68,8 @@ class Info:
             'normal_food_cost':[],
             'normal_water_cost':[],
             'ratio_move_cost':[],
-            
+
+            'birth_cost':[],            
             'number':[],
         }
 
@@ -106,6 +108,8 @@ class Character:
             'normal_food_cost':0.1,
             'normal_water_cost':0.05,
             'ratio_move_cost':1.5,
+            
+            'birth_cost':1.5,
         }
         #energy cost
         self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400)*0.08
@@ -132,8 +136,8 @@ class Character:
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
     def draw(self):
         screen.blit(self.img,self.pos)
-        #pygame.draw.rect(screen,(255,0,0),self.rect,1)
-        #pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
+        pygame.draw.rect(screen,(255,0,0),self.rect,1)
+        pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
     def update(self):
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
@@ -200,6 +204,7 @@ show_graph_info={
     'normal_water_cost':{'on':False,'script':'water consumption by time'},
     'ratio_move_cost':{'on':False,'script':'consumption when moving'},
     
+    'birth_cost':{'on':False,'script':'food,water give to the baby (take from parents)'},
     'number':{'on':False,'script':'population size'},
 
 }

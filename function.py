@@ -72,7 +72,7 @@ def set_up(msto):
         msto.buttons.append(Button(pygame.Vector2(x,y)))
     msto.setting_button=Button(pygame.Vector2(1350,20))
 def born_first(msto,number):
-    gacha=list(range(0,30))
+    gacha=list(range(0,60))
     a=0
     while a<number:
         pos=random.choice(gacha)
@@ -96,7 +96,7 @@ def born_water(msto,size):
         msto.waters.append(Water(pos,width,heigth))
         for i in range(x-5,x+width+5+1):
             if i in gacha_x: gacha_x.remove(i)
-        for i in range(y-5,y+width+5+1):
+        for i in range(y-5,y+heigth+5+1):
             if i in gacha_y: gacha_y.remove(i)
 
         a+=width*heigth
@@ -258,6 +258,10 @@ def birth(msto,cha,dt):
                 baby=Character(0,(i.pos+cha.pos)*0.5)
                 gen_diversity(baby,cha,i)
                 msto.characters.append(baby)
+                cha.food-=cha.gen_stats['birth_cost']
+                cha.water-=cha.gen_stats['birth_cost']
+                i.food-=i.gen_stats['birth_cost']
+                i.water-=i.gen_stats['birth_cost']
                 cha.birth_cooldown=0
                 i.birth_cooldown=0
                 break
@@ -281,7 +285,17 @@ def gen_diversity(cha,parent_1,parent_2):
         cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
         if key=='nerf_ratio':
             cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
+            
+    cha.gen_stats['view']=max(cha.gen_stats['view'],cha.w)
+    cha.gen_stats['feel_hungry']=min(cha.gen_stats['feel_full_food']-0.5,cha.gen_stats['feel_hungry'])
+    cha.gen_stats['feel_thirsty']=min(cha.gen_stats['feel_full_water']-0.5,cha.gen_stats['feel_thirsty'])
+    cha.gen_stats['bad_hungry']=min(cha.gen_stats['bad_hungry'],cha.gen_stats['feel_hungry'])
+    cha.gen_stats['bad_thirsty']=min(cha.gen_stats['bad_thirsty'],cha.gen_stats['feel_thirsty'])
+    cha.gen_stats['birth_cost']=min(cha.gen_stats['birth_cost'],cha.gen_stats['feel_hungry'],cha.gen_stats['feel_thirsty'])
     
+    
+    cha.food=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
+    cha.water=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
     #energy cost
     cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400)*0.08
     cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400)*0.04
