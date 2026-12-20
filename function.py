@@ -66,8 +66,6 @@ def take_average(msto,info):
         key=list(info.list_store)[i]
         if key=='number':
             info.list_store[key].append(len(msto.characters))
-        elif key=='memory_capacity':
-            info.list_store[key].append(int(info.moment_store[key]))
         else:
             info.list_store[key].append(info.moment_store[key])
         if len(info.list_store[key])>60:info.list_store[key].pop(0)
@@ -135,7 +133,7 @@ def memory(character,dt):
     if cha.memory_count>=cha.gen_stats['memory_long']:
         if cha.memory:cha.memory.pop(0)
         cha.memory_count=0
-    if len(cha.memory)>cha.gen_stats['memory_capacity']:
+    if len(cha.memory)>round(cha.gen_stats['memory_capacity']):
         cha.memory.pop(0)
     
 def hungry(msto,character,dt):
@@ -205,7 +203,17 @@ def find_and_drink(msto,cha,dt):
     target=pygame.Vector2(-10,-10)
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats['persistence']:
         if cha.memory:
-            loot=pygame.Vector2(random.choice(cha.memory))-pygame.Vector2(cha.pos)
+            nearest=cha.memory[len(cha.memory)-1]
+            if round(cha.gen_stats['think_range'])!=0:
+                a=round(cha.gen_stats['think_range'])
+                if a>len(cha.memory): 
+                    a=len(cha.memory)
+                check_list=cha.memory[(len(cha.memory)-a):]
+                nearest=pygame.Vector2(-10000,-10000)
+                for i in check_list:
+                    if pygame.math.Vector2.magnitude(cha.pos-i)<pygame.math.Vector2.magnitude(cha.pos-nearest):
+                        nearest=i
+            loot=nearest-cha.pos
         else:
             a,b,c,d=-1,1,-1,1
             if cha.pos.x>=(1400-cha.w/2): b=0
@@ -213,14 +221,15 @@ def find_and_drink(msto,cha,dt):
             if cha.pos.y<=(0+cha.w/2): c=0
             if cha.pos.y>=(700-cha.w/2): d=0
             loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
-        cha.direction=pygame.math.Vector2.normalize(loot)
+        if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
+        else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
     for i in msto.waters:
         if i.rect.colliderect(cha.rect):
             drink=True
             cha.water+=dt*10
             cha.decided=False
-            cha.memory.append(i.center)
+            if cha.pos not in cha.memory: cha.memory.append(pygame.Vector2(cha.pos))
             break
         if i.rect.colliderect(cha.view_rect) and not cha.decided:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
@@ -323,8 +332,8 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.food=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
     cha.water=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
     #energy cost
-    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+(cha.gen_stats['memory_capacity'])/0.5+(cha.gen_stats['memory_long'])/5)*0.01
-    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+(cha.gen_stats['memory_capacity'])/0.5+(cha.gen_stats['memory_long'])/5)*0.005
+    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01
+    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005
     cha.ratio_move_cost=((cha.gen_stats['max_speed'])/100)*1.5
     
     cha.gen_stats['normal_food_cost']=cha.normal_food_cost

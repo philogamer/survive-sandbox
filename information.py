@@ -32,7 +32,8 @@ class Info:
             #mind
             'persistence':0,
             'memory_capacity':0,
-            'memory_long':0,          
+            'memory_long':0,  
+            'think_range':0,        
             
             #duration
             'birth_age':0,
@@ -64,7 +65,8 @@ class Info:
             #mind
             'persistence':[],
             'memory_capacity':[],
-            'memory_long':[],           
+            'memory_long':[],
+            'think_range':[],          
             
             #duration
             'birth_age':[],
@@ -110,8 +112,9 @@ class Character:
             
             #mind
             'persistence':5,
-            'memory_capacity':1,
-            'memory_long':10,
+            'memory_capacity':6,
+            'memory_long':120,
+            'think_range':3,
             
             #duration
             'birth_age':30,
@@ -138,8 +141,8 @@ class Character:
         self.memory_count=0
         
         #energy cost
-        self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+int(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.01
-        self.normal_water_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+int(self.gen_stats['memory_capacity'])/0.5+(self.gen_stats['memory_long'])/5)*0.005
+        self.normal_food_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
+        self.normal_water_cost=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.005
         self.ratio_move_cost=((self.gen_stats['max_speed'])/100)*1.5
         
         #decision
@@ -220,6 +223,7 @@ show_graph_info={
     'persistence':{'on':False,'script':'persistence in moving'},    
     'memory_capacity':{'on':False,'script':'memory capacity'},
     'memory_long':{'on':False,'script':'remember period'},
+    'think_range':{'on':False,'script':'processable information'},
     
     #duration
     'birth_age':{'on':False,'script':'age can born'},

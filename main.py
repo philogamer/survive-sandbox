@@ -28,8 +28,8 @@ while running:
             a=0
             for i in msto.buttons:
                 i.pos.y+=10*event.y
-                if i.pos.y<-60+a*40:
-                    i.pos.y=-40+a*40
+                if i.pos.y<-100+a*40:
+                    i.pos.y=-100+a*40
                 if i.pos.y>10+a*40:
                     i.pos.y=10+a*40
                 print(i.pos.y)
