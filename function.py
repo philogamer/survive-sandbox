@@ -129,11 +129,12 @@ def life(msto,dt):
             msto.characters.remove(i)
 def memory(character,dt):
     cha=character
-    if len(cha.memory)>cha.gen_stats['memory_capacity']:
-        cha.memory.pop(0)
     cha.memory_count+=dt
     if cha.memory_count>=cha.gen_stats['memory_long']:
         cha.memory.pop(0)
+    if len(cha.memory)>cha.gen_stats['memory_capacity']:
+        cha.memory.pop(0)
+    
 def hungry(msto,character,dt):
     cha=character
     if cha.food<cha.gen_stats['feel_full_food']:
