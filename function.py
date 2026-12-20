@@ -132,6 +132,7 @@ def memory(character,dt):
     for i in cha.memory_count_down:
         num=cha.memory_count_down.index(i)
         i+=dt
+        cha.memory_count_down[num]=i
         if i>=cha.gen_stats['memory_long']:
             cha.memory.pop(num)
             cha.memory_count_down.remove(i)
