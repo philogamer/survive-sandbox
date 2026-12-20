@@ -131,7 +131,8 @@ def memory(character,dt):
     cha=character
     cha.memory_count+=dt
     if cha.memory_count>=cha.gen_stats['memory_long']:
-        cha.memory.pop(0)
+        if cha.memory:cha.memory.pop(0)
+        cha.memory_count=0
     if len(cha.memory)>cha.gen_stats['memory_capacity']:
         cha.memory.pop(0)
     
