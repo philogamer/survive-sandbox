@@ -320,9 +320,15 @@ def birth(msto,cha,dt):
 def gen_diversity(cha,parent_1,parent_2):
     a=parent_1
     b=parent_2
+    cha.ratio_when_borned=(a.gen_stats['birth_age']/30+b.gen_stats['birth_age']/30)*0.5
     for i in range(len(cha.gen_stats)):
         key=list(cha.gen_stats)[i]
-        cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
+        if key in ['max_speed','view','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+            cha.gen_stats[key]=(a.gen_stats[key]/a.ratio_when_borned+b.gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned
+        elif key in ['nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
+            cha.gen_stats[key]=(a.gen_stats[key]*a.ratio_when_borned+b.gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned
+        else:
+            cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
         if key=='nerf_ratio':
             cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
     
@@ -335,12 +341,12 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.gen_stats['birth_cost']=min(cha.gen_stats['birth_cost'],cha.gen_stats['feel_hungry'],cha.gen_stats['feel_thirsty'])
     
     
-    cha.food=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
-    cha.water=a.gen_stats['birth_cost']+b.gen_stats['birth_cost']
+    cha.food=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
+    cha.water=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
     #energy cost
-    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01
-    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005
-    cha.ratio_move_cost=((cha.gen_stats['max_speed'])/100)*1.5
+    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01/cha.ratio_when_borned
+    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005/cha.ratio_when_borned
+    cha.ratio_move_cost=((cha.gen_stats['max_speed'])/100)*1.5/cha.ratio_when_borned
     
     cha.gen_stats['normal_food_cost']=cha.normal_food_cost
     cha.gen_stats['normal_water_cost']=cha.normal_water_cost

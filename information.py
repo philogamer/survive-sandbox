@@ -135,6 +135,9 @@ class Character:
             
             'birth_cost':1.5,
         }
+        #born
+        self.ratio_when_borned=1
+        
         #mind
         self.search_time=0
         self.memory=[]
@@ -149,7 +152,7 @@ class Character:
         self.direction=pygame.Vector2(0,0)
         self.decided=False
         self.birth_cooldown=0
-        
+
         #action
         self.eating=False
         self.drinking=False
