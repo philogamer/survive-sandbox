@@ -42,7 +42,7 @@ def draw_graph(info,key):
         if j>max: max=j
     a=0
     for k in info.list_store[key]:
-        x=a*10+200
+        x=a*5+200
         y=-k/max*350+500
         line_list.append((x,y))
         a+=1
@@ -50,7 +50,7 @@ def draw_graph(info,key):
     pygame.draw.line(screen,(0,0,250),(190,505),(190,130),10)
     pygame.draw.line(screen,(0,0,250),(190,500),(800,500),10)
     for i in range(len(line_list)):
-        if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=5:
+        if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=3:
             num=round(info.list_store[key][i],2)
             write(str(num),font,(255,70,200),pygame.Vector2(line_list[i])-pygame.Vector2(20,50),screen)
 def take_average(msto,info):
@@ -62,13 +62,14 @@ def take_average(msto,info):
         for i in range(len(cha.gen_stats)):
             key=list(cha.gen_stats)[i]
             info.moment_store[key]+=cha.gen_stats[key]*average_ratio
+        info.moment_store['age']+=cha.age*average_ratio
     for i in range(len(info.list_store)):
         key=list(info.list_store)[i]
         if key=='number':
             info.list_store[key].append(len(msto.characters))
         else:
             info.list_store[key].append(info.moment_store[key])
-        if len(info.list_store[key])>60:info.list_store[key].pop(0)
+        if len(info.list_store[key])>120:info.list_store[key].pop(0)
 
 def set_up(msto):
     for i in range(len(list(show_graph_info))):
@@ -125,7 +126,7 @@ def life(msto,dt):
             thirsty(msto,i,dt)
         else:
             hungry(msto,i,dt)
-        if i.food<=0 or i.water<=0:
+        if i.food<=0 or i.water<=0 or i.age>i.gen_stats['life_span']:
             msto.characters.remove(i)
 def memory(character,dt):
     cha=character
@@ -320,7 +321,14 @@ def birth(msto,cha,dt):
 def gen_diversity(cha,parent_1,parent_2):
     a=parent_1
     b=parent_2
-    cha.ratio_when_borned=(a.gen_stats['birth_age']/30+b.gen_stats['birth_age']/30)*0.5
+    c=a.age/a.gen_stats['life_span']/0.3
+    d=b.age/b.gen_stats['life_span']/0.3
+    if a.age/a.gen_stats['life_span']>0.45:
+        c=1/c
+    if b.age/b.gen_stats['life_span']>0.45:
+        d=1/d
+        
+    cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats)):
         key=list(cha.gen_stats)[i]
         if key in ['max_speed','view','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf

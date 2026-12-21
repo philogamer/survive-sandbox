@@ -36,6 +36,7 @@ class Info:
             'think_range':0,        
             
             #duration
+            'life_span':0,
             'birth_age':0,
             'birth_cooldown':0,
             
@@ -52,7 +53,9 @@ class Info:
             'normal_water_cost':0,
             'ratio_move_cost':0,
 
-            'birth_cost':0,            
+            'birth_cost':0,
+            
+            'age':0,          
             'number':0,
         }
         self.list_store={
@@ -69,6 +72,7 @@ class Info:
             'think_range':[],          
             
             #duration
+            'life_span':[],
             'birth_age':[],
             'birth_cooldown':[],
             
@@ -85,7 +89,9 @@ class Info:
             'normal_water_cost':[],
             'ratio_move_cost':[],
 
-            'birth_cost':[],            
+            'birth_cost':[],  
+            
+            'age':[],            
             'number':[],
         }
 
@@ -117,7 +123,8 @@ class Character:
             'think_range':3,
             
             #duration
-            'birth_age':30,
+            'life_span':120,
+            'birth_age':45,
             'birth_cooldown':3,
             
             #feel
@@ -229,6 +236,7 @@ show_graph_info={
     'think_range':{'on':False,'script':'processable information'},
     
     #duration
+    'life_span':{'on':False,'script':'biological lifespan'},
     'birth_age':{'on':False,'script':'age can born'},
     'birth_cooldown':{'on':False,'script':'born recover time'},
     
@@ -246,6 +254,8 @@ show_graph_info={
     'ratio_move_cost':{'on':False,'script':'consumption when moving'},
     
     'birth_cost':{'on':False,'script':'food,water give to the baby (take from parents)'},
+    
+    'age':{'on':False,'script':'average age'},
     'number':{'on':False,'script':'population size'},
 
 }
