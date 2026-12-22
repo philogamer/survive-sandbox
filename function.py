@@ -383,12 +383,33 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])
 
 def environment(msto,dt):
+    water_routine(msto,dt)
     refill_water(msto,dt)
 def refill_water(msto,dt):
     for i in msto.waters:
-        i.store+=dt
+        i.store+=dt*msto.en.wet
         if i.store>i.w*i.h*0.001:
             i.store=i.w*i.h*0.001
+def water_routine(msto,dt):
+    if msto.en.rain:
+        msto.en.wet+=msto.en.wet_ratio
+    else:    
+        msto.en.wet-=dt/msto.en.max_wet
+    if msto.en.wet<0: msto.en.wet=0
+    msto.en.water_time+=dt
+    if msto.en.rain:
+        if msto.en.water_time>=msto.en.rain_long:
+            msto.en.rain=False
+            msto.en.water_time=0
+            msto.en.water_routine*=(1+random.uniform(-0.1,0.1))
+            print('ended')
+    else:
+        if msto.en.water_time>=msto.en.water_routine:
+            msto.en.rain=True
+            msto.en.water_time=0
+            msto.en.rain_long*=(1+random.uniform(-0.1,0.1))
+            msto.en.wet_ratio=(msto.en.max_wet-msto.en.wet)/msto.en.rain_long
+            print('rain')
         
         
         

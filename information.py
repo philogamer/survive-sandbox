@@ -13,6 +13,7 @@ class Constore:
         self.new=True        
 class Mapstore:
     def __init__(self):
+        self.en=Environment()
         self.screen_color=(184, 169, 138)
         self.characters=[]
         self.waters=[]
@@ -21,6 +22,15 @@ class Mapstore:
         self.setting_button=None
         self.buttons=[]
         self.graph_on=False
+class Environment:
+    def __init__(self):
+        self.wet=1
+        self.max_wet=80
+        self.water_routine=60
+        self.water_time=0
+        self.rain=False
+        self.rain_long=2
+        self.wet_ratio=0
         
 class Info:
     def __init__(self):
@@ -214,7 +224,6 @@ class Water:
         else:
             for i in range(a+1):
                 pygame.draw.circle(self.screen,(screen_color[0],screen_color[1],screen_color[2],min(i*ratio_2,255)),self.deep_center,(check-i))
-                if i*ratio_2>255: print(self.store)
         screen.blit(self.screen,self.pos)
 
 class Food:
