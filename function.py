@@ -10,10 +10,27 @@ font=pygame.font.Font('font.ttf',30)
 def write(text,font,color,position,screen):
     screen.blit(font.render(text,True,color),position)
 
+def button(msto,mouse_pos):
+    setting_button(msto,mouse_pos)
+    if msto.graph_on: choose_feature_on_graph(msto,mouse_pos)
+def choose_feature_on_graph(msto,mouse_pos):
+    for i in range(len(msto.buttons)):
+        a=msto.buttons[i]
+        if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
+            key=list(show_graph_info)[i]
+            for j in list(show_graph_info):
+                show_graph_info[j]['on']=False
+            show_graph_info[key]['on']=True      
+def setting_button(msto,mouse_pos):
+    a=msto.setting_button
+    if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
+        msto.graph_on=not msto.graph_on
+        
 def draw(msto,info):
     screen.fill((0,0,0))
     for i in msto.waters:
         i.draw()
+    screen.blit(transparentscreen)
     for i in msto.foods:
         i.draw()
     for i in msto.characters:
@@ -22,7 +39,6 @@ def draw(msto,info):
 def draw_setting_screen(msto,info):
     settingscreen.fill((0,0,0,200))
     if msto.graph_on:
-        screen.blit(settingscreen)
         msto.setting_button.draw(True)
         key=''
         for i in range(len(list(show_graph_info))):
@@ -230,15 +246,17 @@ def find_and_drink(msto,cha,dt):
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
     for i in msto.waters:
-        if i.rect.colliderect(cha.rect):
-            drink=True
-            cha.water+=dt*10
+        if i.rect.colliderect(cha.rect) and i.store>=10*dt:
             cha.decided=False
-            if cha.pos not in cha.memory: 
-                cha.memory.append(pygame.Vector2(cha.pos))
-                cha.memory_count_down.append(0)
+            if i.store>=10*dt:
+                drink=True
+                cha.water+=dt*10
+                i.store-=dt*10
+                if cha.pos not in cha.memory: 
+                    cha.memory.append(pygame.Vector2(cha.pos))
+                    cha.memory_count_down.append(0)
             break
-        if i.rect.colliderect(cha.view_rect) and not cha.decided:
+        if i.rect.colliderect(cha.view_rect) and not cha.decided and not i.store<=0:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
             direction=i.center-check
             if abs(direction.x)<=cha.speed*dt:
@@ -364,19 +382,25 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])
 
-def button(msto,mouse_pos):
-    setting_button(msto,mouse_pos)
-    if msto.graph_on: choose_feature_on_graph(msto,mouse_pos)
-def choose_feature_on_graph(msto,mouse_pos):
-    for i in range(len(msto.buttons)):
-        a=msto.buttons[i]
-        if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
-            key=list(show_graph_info)[i]
-            for j in list(show_graph_info):
-                show_graph_info[j]['on']=False
-            show_graph_info[key]['on']=True
+def environment(msto,dt):
+    refill_water(msto,dt)
+def refill_water(msto,dt):
+    for i in msto.waters:
+        i.store+=dt
+        if i.store>i.w*i.h*0.001:
+            i.store=i.w*i.h*0.001
         
-def setting_button(msto,mouse_pos):
-    a=msto.setting_button
-    if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
-        msto.graph_on=not msto.graph_on
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        

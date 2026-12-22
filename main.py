@@ -32,7 +32,6 @@ while running:
                     i.pos.y=-180+a*40
                 if i.pos.y>10+a*40:
                     i.pos.y=10+a*40
-                print(i.pos.y)
                 a+=1
     msto.routine+=dt
     if csto.new:
@@ -45,6 +44,7 @@ while running:
         msto.routine=0
         fun.take_average(msto,info)
     fun.button(msto,mouse_pos)
+    fun.environment(msto,dt)
     fun.life(msto,dt)
     fun.draw(msto,info)
     

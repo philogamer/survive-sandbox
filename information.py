@@ -196,8 +196,11 @@ class Water:
         self.pos=pos
         self.center=pos+pygame.Vector2(self.w/2,self.h/2)
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.h)
+        self.store=self.w*self.h*0.001
     def draw(self):
         screen.blit(self.img,self.pos)
+        ratio=200/(self.w*self.h*0.001)
+        pygame.draw.rect(transparentscreen,(0,0,0,(200-ratio*self.store)),self.rect)
 
 class Food:
     def __init__(self,pos):
