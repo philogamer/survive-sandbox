@@ -27,10 +27,9 @@ def setting_button(msto,mouse_pos):
         msto.graph_on=not msto.graph_on
         
 def draw(msto,info):
-    screen.fill((0,0,0))
+    screen.fill(msto.screen_color)
     for i in msto.waters:
-        i.draw()
-    screen.blit(transparentscreen)
+        i.draw(msto.screen_color)
     for i in msto.foods:
         i.draw()
     for i in msto.characters:
@@ -39,6 +38,7 @@ def draw(msto,info):
 def draw_setting_screen(msto,info):
     settingscreen.fill((0,0,0,200))
     if msto.graph_on:
+        screen.blit(settingscreen)
         msto.setting_button.draw(True)
         key=''
         for i in range(len(list(show_graph_info))):

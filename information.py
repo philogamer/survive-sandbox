@@ -13,6 +13,7 @@ class Constore:
         self.new=True        
 class Mapstore:
     def __init__(self):
+        self.screen_color=(184, 169, 138)
         self.characters=[]
         self.waters=[]
         self.foods=[]
@@ -196,11 +197,25 @@ class Water:
         self.pos=pos
         self.center=pos+pygame.Vector2(self.w/2,self.h/2)
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.h)
-        self.store=self.w*self.h*0.001
-    def draw(self):
+        self.max_store=self.w*self.h*0.001
+        self.store=self.max_store
+        self.deep_center=pygame.Vector2(random.uniform(10,self.w),random.uniform(10,self.h))
+        self.screen=pygame.Surface((self.w,self.h),pygame.SRCALPHA)
+    def draw(self,screen_color):
         screen.blit(self.img,self.pos)
-        ratio=200/(self.w*self.h*0.001)
-        pygame.draw.rect(transparentscreen,(0,0,0,(200-ratio*self.store)),self.rect)
+        a=max(self.w,self.h)
+        check=a
+        light=self.store/self.max_store
+        ratio=200*light/a
+        ratio_2=10/light/a
+        if light>=0.5:
+            for i in range(a+1):
+                pygame.draw.circle(self.screen,(0,0,0,i*ratio),self.deep_center,(check-i))
+        else:
+            for i in range(a+1):
+                pygame.draw.circle(self.screen,(screen_color[0],screen_color[1],screen_color[2],min(i*ratio_2,255)),self.deep_center,(check-i))
+                if i*ratio_2>255: print(self.store)
+        screen.blit(self.screen,self.pos)
 
 class Food:
     def __init__(self,pos):
