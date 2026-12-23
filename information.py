@@ -26,11 +26,12 @@ class Environment:
     def __init__(self):
         self.wet=1
         self.max_wet=80
-        self.water_routine=60
+        self.water_routine=120
         self.water_time=0
         self.rain=False
         self.rain_long=2
         self.wet_ratio=0
+        self.waters_in_area=0.1
         
 class Info:
     def __init__(self):

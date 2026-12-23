@@ -37,10 +37,10 @@ while running:
     if csto.new:
         fun.set_up(msto)
         fun.born_first(msto,30)
-        fun.born_water(msto,1400*700*0.1)
+        fun.born_water(msto,1400*700*msto.en.waters_in_area)
         csto.new=False
     if msto.routine>=2:
-        if len(msto.foods)<200:fun.born_food(msto,30)
+        if len(msto.foods)<200:fun.born_food(msto,15)
         msto.routine=0
         fun.take_average(msto,info)
     fun.button(msto,mouse_pos)

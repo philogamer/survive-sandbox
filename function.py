@@ -122,6 +122,7 @@ def born_water(msto,size):
             if i in gacha_y: gacha_y.remove(i)
 
         a+=width*heigth
+        if not gacha_x or not gacha_y: break
 def born_food(msto,number):
     a=0
     while a<number:
@@ -392,7 +393,7 @@ def refill_water(msto,dt):
             i.store=i.w*i.h*0.001
 def water_routine(msto,dt):
     if msto.en.rain:
-        msto.en.wet+=msto.en.wet_ratio
+        msto.en.wet+=msto.en.wet_ratio*dt*0.01
     else:    
         msto.en.wet-=dt/msto.en.max_wet
     if msto.en.wet<0: msto.en.wet=0
@@ -402,14 +403,18 @@ def water_routine(msto,dt):
             msto.en.rain=False
             msto.en.water_time=0
             msto.en.water_routine*=(1+random.uniform(-0.1,0.1))
-            print('ended')
     else:
         if msto.en.water_time>=msto.en.water_routine:
             msto.en.rain=True
+            msto.en.re_new_water=False
             msto.en.water_time=0
             msto.en.rain_long*=(1+random.uniform(-0.1,0.1))
             msto.en.wet_ratio=(msto.en.max_wet-msto.en.wet)/msto.en.rain_long
-            print('rain')
+            shift_water(msto)
+def shift_water(msto):
+    msto.waters=[]
+    msto.en.waters_in_area*=(1+random.uniform(-0.01,0.01))
+    born_water(msto,1400*700*msto.en.waters_in_area)
         
         
         
