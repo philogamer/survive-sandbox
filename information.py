@@ -213,17 +213,17 @@ class Water:
         self.screen=pygame.Surface((self.w,self.h),pygame.SRCALPHA)
     def draw(self,screen_color):
         screen.blit(self.img,self.pos)
-        a=max(self.w,self.h)
+        a=math.sqrt(self.w**2+self.h**2)
         check=a
         light=self.store/self.max_store
         ratio=200*light/a
-        ratio_2=10/light/a
-        if light>=0.5:
-            for i in range(a+1):
+        ratio_2=20/light/a
+        if light>=0.6:
+            for i in range(round(a+1)):
                 pygame.draw.circle(self.screen,(0,0,0,i*ratio),self.deep_center,(check-i))
         else:
-            for i in range(a+1):
-                pygame.draw.circle(self.screen,(screen_color[0],screen_color[1],screen_color[2],min(i*ratio_2,255)),self.deep_center,(check-i))
+            for i in range(round(a+1)):
+                pygame.draw.circle(self.screen,(screen_color[0],screen_color[1],screen_color[2],(255-min(i*ratio_2,255))),self.deep_center,(check-i))
         screen.blit(self.screen,self.pos)
 
 class Food:
