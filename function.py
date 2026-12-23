@@ -133,8 +133,8 @@ def born_food(msto,number):
 def life(msto,dt):
     for i in msto.characters:
         i.age+=dt
-        i.water-=i.normal_water_cost*dt
-        i.food-=i.normal_food_cost*dt
+        i.water-=i.gen_stats['normal_water_cost']*dt
+        i.food-=i.gen_stats['normal_food_cost']*dt
         memory(i,dt)
         if i.birth_cooldown<i.gen_stats['birth_cooldown']: i.birth_cooldown+=dt
         if i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
@@ -200,8 +200,8 @@ def find_and_eat(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     else: cha.search_time+=dt
     if not eat:
-        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
-        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
+        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
+        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 
@@ -294,8 +294,8 @@ def find_and_drink(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     else: cha.search_time+=dt
     if not drink:
-        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
-        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
+        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
+        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 def birth(msto,cha,dt):
@@ -333,8 +333,8 @@ def birth(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     else: cha.search_time+=dt
     if not birth:
-        cha.food-=dt*cha.normal_food_cost*cha.ratio_move_cost
-        cha.water-=dt*cha.normal_water_cost*cha.ratio_move_cost
+        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
+        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 def gen_diversity(cha,parent_1,parent_2):
@@ -371,14 +371,11 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.food=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
     cha.water=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
     #energy cost
-    cha.normal_food_cost=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01/cha.ratio_when_borned
-    cha.normal_water_cost=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005/cha.ratio_when_borned
-    cha.ratio_move_cost=((cha.gen_stats['max_speed'])/100)*1.5/cha.ratio_when_borned
+    cha.gen_stats['normal_food_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01/cha.ratio_when_borned
+    cha.gen_stats['normal_water_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005/cha.ratio_when_borned
+    cha.gen_stats['ratio_move_cost']=((cha.gen_stats['max_speed'])/100)*1.5/cha.ratio_when_borned
     
-    cha.gen_stats['normal_food_cost']=cha.normal_food_cost
-    cha.gen_stats['normal_water_cost']=cha.normal_water_cost
-    cha.gen_stats['ratio_move_cost']=cha.ratio_move_cost
-    
+        
     cha.speed=cha.gen_stats['max_speed']
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])
