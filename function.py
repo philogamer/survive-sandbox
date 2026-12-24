@@ -62,6 +62,7 @@ def draw_graph(info,key):
         y=-k/max*350+500
         line_list.append((x,y))
         a+=1
+    write('AVERAGE VALUE GRAPH',font,(240,240,240),(200,50),screen)
     if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,6)
     pygame.draw.line(screen,(0,0,250),(190,505),(190,130),10)
     pygame.draw.line(screen,(0,0,250),(190,500),(800,500),10)
@@ -141,6 +142,7 @@ def life(msto,dt):
         if cha.state=='born': birth(msto,cha,dt)
         elif cha.state=='hungry': hungry(msto,cha,dt)
         elif cha.state=='thirsty': thirsty(msto,cha,dt)
+        elif cha.state=='explore': curiousity(msto,cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats['life_span']:
             msto.characters.remove(cha)
 def check_state(cha):
