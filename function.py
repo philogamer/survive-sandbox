@@ -145,6 +145,8 @@ def life(msto,dt):
             msto.characters.remove(cha)
 def check_state(cha):
     cha.state='thirsty'
+    if cha.timer['nothing_to_do']>=cha.gen_stats['curious_start']:
+        cha.state='explore'
     if cha.age>=cha.gen_stats['birth_age'] and cha.timer['birth']>=cha.gen_stats['birth_cooldown']:
         cha.state='born'
     if cha.food<cha.gen_stats['feel_hungry'] or cha.eating:
@@ -153,17 +155,45 @@ def check_state(cha):
         cha.state='thirsty'
 def memory(character,dt):
     cha=character
-    for i in cha.memory_count_down:
-        num=cha.memory_count_down.index(i)
+    for i in cha.timer['memory']:
+        num=cha.timer['memory'].index(i)
         i+=dt
-        cha.memory_count_down[num]=i
+        cha.timer['memory'][num]=i
         if i>=cha.gen_stats['memory_long']:
             cha.memory.pop(num)
-            cha.memory_count_down.remove(i)
+            cha.timer['memory'].remove(i)
     if len(cha.memory)>round(cha.gen_stats['memory_capacity']):
         cha.memory.pop(0)
-        cha.memory_count_down.pop(0)
+        cha.timer['memory'].pop(0)
     
+def curiousity(msto,character,dt):
+    cha=character
+    if cha.timer['explore']<cha.gen_stats['curious_long']:
+        cha.timer['explore']+=dt
+        curiousity_move(msto,cha,dt)
+    else: 
+        cha.timer['nothing_to_do']=0
+        cha.timer['explore']=0
+    
+def curiousity_move(msto,cha,dt):
+    if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats['persistence']:
+        a,b,c,d=-1,1,-1,1
+        if cha.pos.x>=(1400-cha.w/2): b=0
+        if cha.pos.x<=(0+cha.w/2): a=0
+        if cha.pos.y<=(0+cha.w/2): c=0
+        if cha.pos.y>=(700-cha.w/2): d=0
+        loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
+        if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
+        else: cha.direction=pygame.Vector2(0,0)
+        cha.search_time=0
+    for i in msto.waters:
+        if i.rect.colliderect(cha.rect):
+            if cha.pos not in cha.memory: 
+                cha.memory.append(pygame.Vector2(cha.pos))
+                cha.timer['memory'].append(0)
+    if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
+    cha.move(dt)
+       
 def hungry(msto,character,dt):
     cha=character
     if cha.food<cha.gen_stats['feel_full_food']:
@@ -175,10 +205,14 @@ def hungry(msto,character,dt):
                 cha.speed=cha.gen_stats['max_speed']
             find_and_eat(msto,cha,dt)
             cha.eating=True
+            cha.timer['nothing_to_do']=0
+            cha.timer['explore']=0
         else:
             cha.speed=cha.gen_stats['max_speed']
+            cha.timer['nothing_to_do']+=dt
     if cha.food>=cha.gen_stats['feel_full_food']:
         cha.eating=False
+        cha.timer['nothing_to_do']+=dt
 def find_and_eat(msto,cha,dt):
     eat=False
     target=pygame.Vector2(-10,-10)
@@ -222,10 +256,14 @@ def thirsty(msto,character,dt):
                 cha.speed=cha.gen_stats['max_speed']
             find_and_drink(msto,cha,dt)
             cha.drinking=True
+            cha.timer['nothing_to_do']=0
+            cha.timer['explore']=0
         else:
             cha.speed=cha.gen_stats['max_speed']
+            cha.timer['nothing_to_do']+=dt
     if cha.water>=cha.gen_stats['feel_full_water']:
         cha.drinking=False
+        cha.timer['nothing_to_do']+=dt
 def find_and_drink(msto,cha,dt):
     drink=False
     target=pygame.Vector2(-10,-10)
@@ -255,13 +293,12 @@ def find_and_drink(msto,cha,dt):
     for i in msto.waters:
         if i.rect.colliderect(cha.rect) and i.store>=10*dt:
             cha.decided=False
-            if i.store>=10*dt:
-                drink=True
-                cha.water+=dt*10
-                i.store-=dt*10
-                if cha.pos not in cha.memory: 
-                    cha.memory.append(pygame.Vector2(cha.pos))
-                    cha.memory_count_down.append(0)
+            drink=True
+            cha.water+=dt*10
+            i.store-=dt*10
+            if cha.pos not in cha.memory: 
+                cha.memory.append(pygame.Vector2(cha.pos))
+                cha.timer['memory'].append(0)
             break
         if i.rect.colliderect(cha.view_rect) and not cha.decided and not i.store<=0:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
@@ -305,6 +342,8 @@ def find_and_drink(msto,cha,dt):
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     cha.move(dt)
 def birth(msto,cha,dt):
+    cha.timer['nothing_to_do']=0
+    cha.timer['explore']=0
     target=pygame.Vector2(-10,-10)
     birth=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats['persistence']:
@@ -317,7 +356,7 @@ def birth(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
     for i in msto.characters:
-        if i!=cha and i.birth_cooldown>=i.gen_stats['birth_cooldown'] and i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
+        if i!=cha and i.timer['birth']>=i.gen_stats['birth_cooldown'] and i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
             if i.rect.colliderect(cha.rect):
                 birth=True
                 baby=Character(0,(i.pos+cha.pos)*0.5)
@@ -327,8 +366,8 @@ def birth(msto,cha,dt):
                 cha.water-=cha.gen_stats['birth_cost']
                 i.food-=i.gen_stats['birth_cost']
                 i.water-=i.gen_stats['birth_cost']
-                cha.birth_cooldown=0
-                i.birth_cooldown=0
+                cha.timer['birth']=0
+                i.timer['birth']=0
                 break
             if i.rect.colliderect(cha.view_rect):
                 target=i.pos

@@ -45,7 +45,9 @@ class Info:
             'persistence':0,
             'memory_capacity':0,
             'memory_long':0,  
-            'think_range':0,        
+            'think_range':0,
+            'curious_start':0,
+            'curious_long':0,        
             
             #duration
             'life_span':0,
@@ -81,7 +83,9 @@ class Info:
             'persistence':[],
             'memory_capacity':[],
             'memory_long':[],
-            'think_range':[],          
+            'think_range':[],
+            'curious_start':[],
+            'curious_long':[],         
             
             #duration
             'life_span':[],
@@ -134,6 +138,8 @@ class Character:
             'memory_capacity':6,
             'memory_long':120,
             'think_range':3,
+            'curious_start':0.5,
+            'curious_long':3,
             
             #duration
             'life_span':120,
@@ -155,13 +161,19 @@ class Character:
             
             'birth_cost':1.5,
         }
+        
+        self.timer={
+            'birth':0,
+            'memory':[],
+            'nothing_to_do':0,
+            'explore':0,
+        }
         #born
         self.ratio_when_borned=1
         
         #mind
         self.search_time=0
         self.memory=[]
-        self.memory_count_down=[]
         
         #energy cost
         self.gen_stats['normal_food_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
@@ -171,7 +183,6 @@ class Character:
         #decision
         self.direction=pygame.Vector2(0,0)
         self.decided=False
-        self.birth_cooldown=0
 
         #action
         self.eating=False
@@ -263,6 +274,8 @@ show_graph_info={
     'memory_capacity':{'on':False,'script':'memory capacity'},
     'memory_long':{'on':False,'script':'remember period'},
     'think_range':{'on':False,'script':'processable information'},
+    'curious_start':{'on':False,'script':'curious threshold'},
+    'curious_long':{'on':False,'script':'duration of curiousity'},
     
     #duration
     'life_span':{'on':False,'script':'biological lifespan'},
