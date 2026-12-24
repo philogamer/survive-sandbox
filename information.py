@@ -275,7 +275,7 @@ show_graph_info={
     'view':{'on':False,'script':'view range'},
             
     #speed
-    'run_speed':{'on':True,'script':'speed when see target'},
+    'run_speed':{'on':False,'script':'speed when see target'},
     'normal_speed':{'on':True,'script':'normal move speed'},
     'nerf_ratio':{'on':False,'script':'slow down ratio'},
     
