@@ -131,20 +131,26 @@ def born_food(msto,number):
         a+=1
 
 def life(msto,dt):
-    for i in msto.characters:
-        i.age+=dt
-        i.water-=i.gen_stats['normal_water_cost']*dt
-        i.food-=i.gen_stats['normal_food_cost']*dt
-        memory(i,dt)
-        if i.birth_cooldown<i.gen_stats['birth_cooldown']: i.birth_cooldown+=dt
-        if i.age>=i.gen_stats['birth_age'] and i.water>i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']:
-            if i.birth_cooldown>=i.gen_stats['birth_cooldown']: birth(msto,i,dt)
-        elif (not i.eating and i.food>i.gen_stats['feel_hungry']) or (i.water<i.gen_stats['feel_thirsty'] and i.food>i.gen_stats['feel_hungry']):
-            thirsty(msto,i,dt)
-        else:
-            hungry(msto,i,dt)
-        if i.food<=0 or i.water<=0 or i.age>i.gen_stats['life_span']:
-            msto.characters.remove(i)
+    for cha in msto.characters:
+        cha.age+=dt
+        cha.water-=cha.gen_stats['normal_water_cost']*dt
+        cha.food-=cha.gen_stats['normal_food_cost']*dt
+        memory(cha,dt)
+        if cha.timer['birth']<cha.gen_stats['birth_cooldown']: cha.timer['birth']+=dt
+        check_state(cha)
+        if cha.state=='born': birth(msto,cha,dt)
+        elif cha.state=='hungry': hungry(msto,cha,dt)
+        elif cha.state=='thirsty': thirsty(msto,cha,dt)
+        if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats['life_span']:
+            msto.characters.remove(cha)
+def check_state(cha):
+    cha.state='thirsty'
+    if cha.age>=cha.gen_stats['birth_age']:
+        cha.state='born'
+    if cha.food<cha.gen_stats['feel_hungry'] or cha.eating:
+        cha.state='hungry'
+    if cha.water<cha.gen_stats['feel_thirsty']:
+        cha.state='thirsty'
 def memory(character,dt):
     cha=character
     for i in cha.memory_count_down:

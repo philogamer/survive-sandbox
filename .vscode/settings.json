@@ -6,6 +6,7 @@
         "stat that can inherit",
         "graph",
         "environment",
-        "graphic"
+        "graphic",
+        "stat that depend on other"
     ]
 }

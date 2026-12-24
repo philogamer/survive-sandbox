@@ -121,6 +121,7 @@ class Character:
             self.x=later_pos.x
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
+        self.state='none'
         
         self.gen_stats={
             #stable
