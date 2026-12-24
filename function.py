@@ -145,7 +145,7 @@ def life(msto,dt):
             msto.characters.remove(cha)
 def check_state(cha):
     cha.state='thirsty'
-    if cha.age>=cha.gen_stats['birth_age']:
+    if cha.age>=cha.gen_stats['birth_age'] and cha.timer['birth']>=cha.gen_stats['birth_cooldown']:
         cha.state='born'
     if cha.food<cha.gen_stats['feel_hungry'] or cha.eating:
         cha.state='hungry'
