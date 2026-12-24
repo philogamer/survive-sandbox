@@ -36,9 +36,12 @@ class Environment:
 class Info:
     def __init__(self):
         self.moment_store={
-            #stable
-            'max_speed': 0,
+            #sense
             'view': 0,
+            
+            #speed
+            'run_speed':0,
+            'normal_speed': 0,
             'nerf_ratio': 0,
             
             #mind
@@ -73,10 +76,12 @@ class Info:
             'number':0,
         }
         self.list_store={
-            
-            #stable
-            'max_speed': [],
+            #sense
             'view': [],
+            
+            #speed
+            'run_speed':[],
+            'normal_speed': [],
             'nerf_ratio': [],
 
             #mind
@@ -128,9 +133,12 @@ class Character:
         self.state='none'
         
         self.gen_stats={
-            #stable
-            'max_speed': 100,
+            #sense
             'view': 60,
+            
+            #speed
+            'run_speed': 300,
+            'normal_speed': 100,
             'nerf_ratio': 0.7,
             
             #mind
@@ -176,9 +184,9 @@ class Character:
         self.memory=[]
         
         #energy cost
-        self.gen_stats['normal_food_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
-        self.gen_stats['normal_water_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['max_speed'])/400+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.005
-        self.gen_stats['ratio_move_cost']=((self.gen_stats['max_speed'])/100)*1.5
+        self.gen_stats['normal_food_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['normal_speed']+self.gen_stats['run_speed'])/1600+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
+        self.gen_stats['normal_water_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['normal_speed']+self.gen_stats['run_speed'])/1600+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.005
+        self.gen_stats['ratio_move_cost']=0
         
         #decision
         self.direction=pygame.Vector2(0,0)
@@ -192,7 +200,7 @@ class Character:
         self.food=3
         self.water=3
         self.age=0
-        self.speed=self.gen_stats['max_speed']
+        self.speed=self.gen_stats['normal_speed']
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
@@ -263,10 +271,12 @@ class Button:
         if on: pygame.draw.circle(screen,(80,255,140),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
         
 show_graph_info={
-    
-    #stable
-    'max_speed':{'on':True,'script':'speed'},
+    #sense
     'view':{'on':False,'script':'view range'},
+            
+    #speed
+    'run_speed':{'on':True,'script':'speed when see target'},
+    'normal_speed':{'on':True,'script':'normal move speed'},
     'nerf_ratio':{'on':False,'script':'slow down ratio'},
     
     #mind

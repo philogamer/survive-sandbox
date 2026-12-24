@@ -176,6 +176,7 @@ def curiousity(msto,character,dt):
     else: 
         cha.timer['nothing_to_do']=0
         cha.timer['explore']=0
+        cha.direction=pygame.Vector2(0,0)
     
 def curiousity_move(msto,cha,dt):
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats['persistence']:
@@ -193,7 +194,11 @@ def curiousity_move(msto,cha,dt):
             if cha.pos not in cha.memory: 
                 cha.memory.append(pygame.Vector2(cha.pos))
                 cha.timer['memory'].append(0)
+    cha.gen_stats['ratio_move_cost']=((cha.speed)/100)*1.5
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
+    else: 
+        cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
+        cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
     cha.move(dt)
        
 def hungry(msto,character,dt):
@@ -202,15 +207,15 @@ def hungry(msto,character,dt):
         if cha.food<cha.gen_stats['feel_hungry'] or cha.eating:
             if not cha.eating: cha.direction=pygame.Vector2(0,0)
             if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
-                cha.speed=cha.gen_stats['max_speed']*(1-cha.gen_stats['nerf_ratio'])
+                cha.speed=cha.gen_stats['normal_speed']*(1-cha.gen_stats['nerf_ratio'])
             else:
-                cha.speed=cha.gen_stats['max_speed']
+                cha.speed=cha.gen_stats['normal_speed']
             find_and_eat(msto,cha,dt)
             cha.eating=True
             cha.timer['nothing_to_do']=0
             cha.timer['explore']=0
         else:
-            cha.speed=cha.gen_stats['max_speed']
+            cha.speed=cha.gen_stats['normal_speed']
             cha.timer['nothing_to_do']+=dt
     if cha.food>=cha.gen_stats['feel_full_food']:
         cha.eating=False
@@ -240,7 +245,12 @@ def find_and_eat(msto,cha,dt):
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+        if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
+            cha.speed=cha.gen_stats['run_speed']*(1-cha.gen_stats['nerf_ratio'])
+        else:
+            cha.speed=cha.gen_stats['run_speed']
     else: cha.search_time+=dt
+    cha.gen_stats['ratio_move_cost']=((cha.speed)/100)*1.5/cha.ratio_when_borned
     if not eat:
         cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
         cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
@@ -253,15 +263,15 @@ def thirsty(msto,character,dt):
         if cha.water<cha.gen_stats['feel_thirsty'] or cha.drinking:
             if not cha.drinking: cha.direction=pygame.Vector2(0,0)
             if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
-                cha.speed=cha.gen_stats['max_speed']*(1-cha.gen_stats['nerf_ratio'])
+                cha.speed=cha.gen_stats['normal_speed']*(1-cha.gen_stats['nerf_ratio'])
             else:
-                cha.speed=cha.gen_stats['max_speed']
+                cha.speed=cha.gen_stats['normal_speed']
             find_and_drink(msto,cha,dt)
             cha.drinking=True
             cha.timer['nothing_to_do']=0
             cha.timer['explore']=0
         else:
-            cha.speed=cha.gen_stats['max_speed']
+            cha.speed=cha.gen_stats['normal_speed']
             cha.timer['nothing_to_do']+=dt
     if cha.water>=cha.gen_stats['feel_full_water']:
         cha.drinking=False
@@ -337,7 +347,12 @@ def find_and_drink(msto,cha,dt):
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+        if cha.food<cha.gen_stats['bad_hungry'] and cha.water<cha.gen_stats['bad_thirsty']:
+            cha.speed=cha.gen_stats['run_speed']*(1-cha.gen_stats['nerf_ratio'])
+        else:
+            cha.speed=cha.gen_stats['run_speed']
     else: cha.search_time+=dt
+    cha.gen_stats['ratio_move_cost']=((cha.speed)/100)*1.5/cha.ratio_when_borned
     if not drink:
         cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
         cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
@@ -379,6 +394,7 @@ def birth(msto,cha,dt):
     elif target!=pygame.Vector2(-10,-10):
         cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     else: cha.search_time+=dt
+    cha.gen_stats['ratio_move_cost']=((cha.speed)/100)*1.5/cha.ratio_when_borned
     if not birth:
         cha.food-=dt*cha.gen_stats['normal_food_cost']*cha.gen_stats['ratio_move_cost']
         cha.water-=dt*cha.gen_stats['normal_water_cost']*cha.gen_stats['ratio_move_cost']
@@ -397,12 +413,12 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats)):
         key=list(cha.gen_stats)[i]
-        if key in ['max_speed','view','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
-            cha.gen_stats[key]=(a.gen_stats[key]/a.ratio_when_borned+b.gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned
+        if key in ['normal_speed','view','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+            cha.gen_stats[key]=max((a.gen_stats[key]/a.ratio_when_borned+b.gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in ['nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
-            cha.gen_stats[key]=(a.gen_stats[key]*a.ratio_when_borned+b.gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned
+            cha.gen_stats[key]=max((a.gen_stats[key]*a.ratio_when_borned+b.gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
         else:
-            cha.gen_stats[key]=(a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5))
+            cha.gen_stats[key]=max((a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
         if key=='nerf_ratio':
             cha.gen_stats[key]=min(cha.gen_stats[key],0.99)
     
@@ -418,12 +434,11 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.food=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
     cha.water=(a.gen_stats['birth_cost']+b.gen_stats['birth_cost'])
     #energy cost
-    cha.gen_stats['normal_food_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01/cha.ratio_when_borned
-    cha.gen_stats['normal_water_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['max_speed'])/400+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005/cha.ratio_when_borned
-    cha.gen_stats['ratio_move_cost']=((cha.gen_stats['max_speed'])/100)*1.5/cha.ratio_when_borned
+    cha.gen_stats['normal_food_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['normal_speed']+cha.gen_stats['run_speed'])/1600+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.01/cha.ratio_when_borned
+    cha.gen_stats['normal_water_cost']=((cha.gen_stats['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats['normal_speed']+cha.gen_stats['run_speed'])/1600+round(cha.gen_stats['memory_capacity'])*cha.gen_stats['memory_long']/1200+round(cha.gen_stats['think_range'])*0.05)*0.005/cha.ratio_when_borned
     
         
-    cha.speed=cha.gen_stats['max_speed']
+    cha.speed=cha.gen_stats['normal_speed']
     cha.rect=pygame.Rect(cha.pos.x,cha.pos.y,cha.w,cha.w)
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats['view']/2,cha.pos.y+cha.w/2-cha.gen_stats['view']/2,cha.gen_stats['view'],cha.gen_stats['view'])
 
