@@ -131,8 +131,12 @@ class Character:
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         self.state='none'
-        
         self.gen_stats={
+            #decision
+            'thirst_weight':random.uniform(0.8,1.2),
+        }
+        
+        self.gen_stats_graph={
             #sense
             'view': 60,
             
@@ -184,9 +188,9 @@ class Character:
         self.memory=[]
         
         #energy cost
-        self.gen_stats['normal_food_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['normal_speed']+self.gen_stats['run_speed'])/1600+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.01
-        self.gen_stats['normal_water_cost']=((self.gen_stats['view']**2)/(60**2)+(self.gen_stats['normal_speed']+self.gen_stats['run_speed'])/1600+round(self.gen_stats['memory_capacity'])*self.gen_stats['memory_long']/1200+round(self.gen_stats['think_range'])*0.05)*0.005
-        self.gen_stats['ratio_move_cost']=0
+        self.gen_stats_graph['normal_food_cost']=((self.gen_stats_graph['view']**2)/(60**2)+(self.gen_stats_graph['normal_speed']+self.gen_stats_graph['run_speed'])/1600+round(self.gen_stats_graph['memory_capacity'])*self.gen_stats_graph['memory_long']/1200+round(self.gen_stats_graph['think_range'])*0.05)*0.01
+        self.gen_stats_graph['normal_water_cost']=((self.gen_stats_graph['view']**2)/(60**2)+(self.gen_stats_graph['normal_speed']+self.gen_stats_graph['run_speed'])/1600+round(self.gen_stats_graph['memory_capacity'])*self.gen_stats_graph['memory_long']/1200+round(self.gen_stats_graph['think_range'])*0.05)*0.005
+        self.gen_stats_graph['ratio_move_cost']=0
         
         #decision
         self.direction=pygame.Vector2(0,0)
@@ -200,18 +204,18 @@ class Character:
         self.food=3
         self.water=3
         self.age=0
-        self.speed=self.gen_stats['normal_speed']
+        self.speed=self.gen_stats_graph['normal_speed']
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
-        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats_graph['view']/2,self.pos.y+self.w/2-self.gen_stats_graph['view']/2,self.gen_stats_graph['view'],self.gen_stats_graph['view'])
     def draw(self):
         screen.blit(self.img,self.pos)
         #pygame.draw.rect(screen,(255,0,0),self.rect,1)
         #pygame.draw.rect(screen,(255,0,0),self.view_rect,1)
     def update(self):
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
-        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats['view']/2,self.pos.y+self.w/2-self.gen_stats['view']/2,self.gen_stats['view'],self.gen_stats['view'])
+        self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats_graph['view']/2,self.pos.y+self.w/2-self.gen_stats_graph['view']/2,self.gen_stats_graph['view'],self.gen_stats_graph['view'])
     def move(self,dt):
         velocity=self.speed*self.direction
         self.pos+=velocity*dt
