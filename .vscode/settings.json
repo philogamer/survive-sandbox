@@ -7,6 +7,7 @@
         "graph",
         "environment",
         "graphic",
-        "stat that depend on other"
+        "stat that depend on other",
+        "pie"
     ]
 }

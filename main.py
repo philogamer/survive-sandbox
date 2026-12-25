@@ -15,7 +15,6 @@ running=True
 
 csto=fun.Constore()
 msto=fun.Mapstore()
-info=fun.Info()
 
 
 while running:
@@ -42,11 +41,11 @@ while running:
     if msto.routine>=2:
         if len(msto.foods)<200:fun.born_food(msto,15)
         msto.routine=0
-        fun.take_average(msto,info)
+        fun.take_average(msto)
     fun.button(msto,mouse_pos)
     fun.environment(msto,dt)
     fun.life(msto,dt)
-    fun.draw(msto,info)
+    fun.draw(msto)
     
     
     

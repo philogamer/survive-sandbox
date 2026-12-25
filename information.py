@@ -13,6 +13,10 @@ class Constore:
         self.new=True        
 class Mapstore:
     def __init__(self):
+        #chart
+        self.pie=Pie()
+        self.info=Info()
+        
         self.en=Environment()
         self.screen_color=(184, 169, 138)
         self.characters=[]
@@ -25,6 +29,7 @@ class Mapstore:
         self.setting_on=False
 class Environment:
     def __init__(self):
+        
         self.wet=1
         self.max_wet=80
         self.water_routine=120
@@ -33,7 +38,24 @@ class Environment:
         self.rain_long=2
         self.wet_ratio=0
         self.waters_in_area=0.1
-        
+
+class Pie:
+    def __init__(self):
+        self.moment_store={
+            'thirst_and_hun_gene':{
+                'thirst_gene':{
+                    'percent':0.15,
+                    'pos1':(0,0),
+                    'pos2':(0,0),
+                },
+                'hunger_gene':{
+                    'percent':0.85,
+                    'pos1':(0,0),
+                    'pos2':(0,0),
+                },
+            }
+        }
+             
 class Info:
     def __init__(self):
         self.moment_store={

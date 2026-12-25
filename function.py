@@ -30,7 +30,7 @@ def setting_button(msto,mouse_pos):
     if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
         msto.setting_on=not msto.setting_on
         
-def draw(msto,info):
+def draw(msto):
     screen.fill(msto.screen_color)
     for i in msto.waters:
         i.draw(msto.screen_color)
@@ -38,8 +38,10 @@ def draw(msto,info):
         i.draw()
     for i in msto.characters:
         i.draw()
-    draw_setting_screen(msto,info)
-def draw_setting_screen(msto,info):
+    draw_setting_screen(msto)
+def draw_setting_screen(msto):
+    info=msto.info
+    pie=msto.pie
     settingscreen.fill((0,0,0,200))
     if msto.setting_on:
         screen.blit(settingscreen)
@@ -61,8 +63,37 @@ def draw_setting_screen(msto,info):
             button_list[i].draw(on)
             write(dic[name]['script'],font,(240,240,240),(button_list[i].pos.x+50,button_list[i].pos.y-7),screen)
         if type_info['graph']['on']:draw_graph(info,key)
+        if type_info['pie']['on']:draw_pie(pie,'thirst_and_hun_gene')
     else:
         msto.setting_button.draw(False)
+def position_for_pie(pie,key):
+    center=pygame.Vector2(435,275)
+    r=185
+    pos=pygame.Vector2(center)-pygame.Vector2(0,r)
+    angle=-90
+    for i in list(pie.moment_store[key]):
+        pie.moment_store[key][i]['pos1']=pygame.Vector2(pos)
+        angle+=pie.moment_store[key][i]['percent']*360
+        pos.x=center.x+r*math.cos(math.radians(angle))
+        pos.y=center.y+r*math.sin(math.radians(angle))
+        pie.moment_store[key][i]['pos2']=pygame.Vector2(pos)
+        print(angle,pie.moment_store[key][i]['pos1'],pie.moment_store[key][i]['pos2'],sep='\n')
+def draw_pie(pie,key):
+    mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
+    points=[]
+    center=pygame.Vector2(435,275)
+    r=185
+    pos=pygame.Vector2(center)-pygame.Vector2(0,r)
+    points.append(tuple(pos))
+    position_for_pie(pie,key)
+    for i in list(pie.moment_store[key]):
+        points.append(tuple(pie.moment_store[key][i]['pos2']))
+    points.pop(len(points)-1)
+    print(points)
+    for i in points:
+        pygame.draw.line(screen,(90,90,90),center,i,6)
+    write('PERCENT IN THIS MOMENT',font,(240,240,240),(150,10),screen)
+    pygame.draw.circle(screen,(90,90,90),center,r,6)
 def draw_graph(info,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     line_list=[]
@@ -83,7 +114,8 @@ def draw_graph(info,key):
         if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=2.5:
             num=round(info.list_store[key][i],2)
             write(str(num),font,(255,70,200),pygame.Vector2(line_list[i])-pygame.Vector2(20,50),screen)
-def take_average(msto,info):
+def take_average(msto):
+    info=msto.info
     for i in range(len(info.moment_store)):
         key=list(info.list_store)[i]
         info.moment_store[key]=0
