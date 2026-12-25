@@ -20,8 +20,9 @@ class Mapstore:
         self.foods=[]
         self.routine=5
         self.setting_button=None
+        self.choose_buttons=[]
         self.graph_buttons=[]
-        self.graph_on=False
+        self.setting_on=False
 class Environment:
     def __init__(self):
         self.wet=1

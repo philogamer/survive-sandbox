@@ -26,7 +26,7 @@ while running:
             running=False
         if event.type==pygame.MOUSEWHEEL and msto.graph_on:
             a=0
-            for i in msto.buttons:
+            for i in msto.graph_buttons:
                 i.pos.y+=10*event.y
                 if i.pos.y<-300+a*40:
                     i.pos.y=-300+a*40

@@ -12,19 +12,23 @@ def write(text,font,color,position,screen):
 
 def button(msto,mouse_pos):
     setting_button(msto,mouse_pos)
-    if msto.graph_on: choose_feature_on_graph(msto,mouse_pos)
-def choose_feature_on_graph(msto,mouse_pos):
-    for i in range(len(msto.graph_buttons)):
-        a=msto.graph_buttons[i]
+    choose_feature(mouse_pos,type_info,msto.choose_buttons)
+    if type_info['graph']['on']: 
+        dic=show_graph_info
+        button_list=msto.graph_buttons
+    choose_feature(mouse_pos,dic,button_list)
+def choose_feature(mouse_pos,dic,button_list):
+    for i in range(len(dic)):
+        a=button_list[i]
         if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
-            key=list(show_graph_info)[i]
-            for j in list(show_graph_info):
-                show_graph_info[j]['on']=False
-            show_graph_info[key]['on']=True      
+            key=list(dic)[i]
+            for j in list(dic):
+                dic[j]['on']=False
+            dic[key]['on']=True      
 def setting_button(msto,mouse_pos):
     a=msto.setting_button
     if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
-        msto.graph_on=not msto.graph_on
+        msto.setting_on=not msto.setting_on
         
 def draw(msto,info):
     screen.fill(msto.screen_color)
@@ -37,17 +41,26 @@ def draw(msto,info):
     draw_setting_screen(msto,info)
 def draw_setting_screen(msto,info):
     settingscreen.fill((0,0,0,200))
-    if msto.graph_on:
+    if msto.setting_on:
         screen.blit(settingscreen)
         msto.setting_button.draw(True)
         key=''
-        for i in range(len(list(show_graph_info))):
-            name=list(show_graph_info)[i]
-            on=show_graph_info[name]['on']
+        for i in range(len(list(type_info))):
+            name=list(type_info)[i]
+            on=type_info[name]['on']
             if on: key=name
-            msto.graph_buttons[i].draw(on)
-            write(show_graph_info[name]['script'],font,(240,240,240),(900,msto.graph_buttons[i].pos.y-7),screen)
-        draw_graph(info,key)
+            msto.choose_buttons[i].draw(on)
+            write(type_info[name]['script'],font,(240,240,240),(msto.choose_buttons[i].pos.x+50,msto.choose_buttons[i].pos.y-7),screen)
+        if type_info['graph']['on']: 
+            dic=show_graph_info
+            button_list=msto.graph_buttons
+        for i in range(len(list(dic))):
+            name=list(dic)[i]
+            on=dic[name]['on']
+            if on: key=name
+            button_list[i].draw(on)
+            write(dic[name]['script'],font,(240,240,240),(button_list[i].pos.x+50,button_list[i].pos.y-7),screen)
+        if type_info['graph']['on']:draw_graph(info,key)
     else:
         msto.setting_button.draw(False)
 def draw_graph(info,key):
@@ -89,6 +102,10 @@ def take_average(msto,info):
         if len(info.list_store[key])>120:info.list_store[key].pop(0)
 
 def set_up(msto):
+    for i in range(len(list(type_info))):
+        x=150
+        y=500+i*70
+        msto.choose_buttons.append(Button(pygame.Vector2(x,y)))
     for i in range(len(list(show_graph_info))):
         x=850
         y=10+i*40
