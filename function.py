@@ -16,6 +16,9 @@ def button(msto,mouse_pos):
     if type_info['graph']['on']: 
         dic=show_graph_info
         button_list=msto.graph_buttons
+    elif type_info['pie']['on']: 
+        dic=show_pie_info
+        button_list=msto.pie_buttons
     choose_feature(mouse_pos,dic,button_list)
 def choose_feature(mouse_pos,dic,button_list):
     for i in range(len(dic)):
@@ -56,6 +59,9 @@ def draw_setting_screen(msto):
         if type_info['graph']['on']: 
             dic=show_graph_info
             button_list=msto.graph_buttons
+        elif type_info['pie']['on']: 
+            dic=show_pie_info
+            button_list=msto.pie_buttons
         for i in range(len(list(dic))):
             name=list(dic)[i]
             on=dic[name]['on']
@@ -63,9 +69,29 @@ def draw_setting_screen(msto):
             button_list[i].draw(on)
             write(dic[name]['script'],font,(240,240,240),(button_list[i].pos.x+50,button_list[i].pos.y-7),screen)
         if type_info['graph']['on']:draw_graph(info,key)
-        if type_info['pie']['on']:draw_pie(pie,'thirst_and_hun_gene')
+        if type_info['pie']['on']:
+            take_percentage(msto,key)
+            draw_pie(pie,key)
     else:
         msto.setting_button.draw(False)
+def take_percentage(msto,key):
+    ratio=1/len(msto.characters)
+    for i in list(msto.pie.moment_store):
+        for j in list(msto.pie.moment_store[i]):
+            msto.pie.moment_store[i][j]['percent']=0
+    if key in ['thirst_and_hun_gene']:#features that compare with 1
+        cha_variable=show_pie_info[key]['key_link']
+        a=list(msto.pie.moment_store[key])[0]
+        b=list(msto.pie.moment_store[key])[1]
+        c=list(msto.pie.moment_store[key])[2]
+        for i in msto.characters:
+            if i.pie_gen_stats[cha_variable]<1:
+                msto.pie.moment_store[key][a]['percent']+=ratio
+            elif i.pie_gen_stats[cha_variable]>1:
+                msto.pie.moment_store[key][b]['percent']+=ratio
+        msto.pie.moment_store[key][c]['percent']=1-msto.pie.moment_store[key][a]['percent']-msto.pie.moment_store[key][b]['percent']
+        print(msto.pie.moment_store[key][a]['percent'],msto.pie.moment_store[key][b]['percent'],msto.pie.moment_store[key][c]['percent'],sep='\n')
+                
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
     r=185
@@ -77,7 +103,6 @@ def position_for_pie(pie,key):
         pos.x=center.x+r*math.cos(math.radians(angle))
         pos.y=center.y+r*math.sin(math.radians(angle))
         pie.moment_store[key][i]['pos2']=pygame.Vector2(pos)
-        print(angle,pie.moment_store[key][i]['pos1'],pie.moment_store[key][i]['pos2'],sep='\n')
 def draw_pie(pie,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     points=[]
@@ -89,7 +114,6 @@ def draw_pie(pie,key):
     for i in list(pie.moment_store[key]):
         points.append(tuple(pie.moment_store[key][i]['pos2']))
     points.pop(len(points)-1)
-    print(points)
     for i in points:
         pygame.draw.line(screen,(90,90,90),center,i,6)
     write('PERCENT IN THIS MOMENT',font,(240,240,240),(150,10),screen)
@@ -142,6 +166,10 @@ def set_up(msto):
         x=850
         y=10+i*40
         msto.graph_buttons.append(Button(pygame.Vector2(x,y)))
+    for i in range(len(list(show_pie_info))):
+        x=850
+        y=10+i*40
+        msto.pie_buttons.append(Button(pygame.Vector2(x,y)))
     msto.setting_button=Button(pygame.Vector2(1350,20))
 def born_first(msto,number):
     gacha=list(range(0,60))
@@ -202,7 +230,7 @@ def check_state(cha):
     else: b=cha.water/cha.gen_stats_graph['feel_thirsty']*0.1
     if cha.eating: a*=0.8
     if cha.drinking: b*=0.8
-    a*=cha.gen_stats['thirst_weight']
+    b*=cha.pie_gen_stats['thirst_weight']
     if a>b:
         cha.state='thirsty'
     else:
@@ -470,14 +498,14 @@ def gen_diversity(cha,parent_1,parent_2):
         d=1/d
         
     cha.ratio_when_borned=(c+d)*0.5
-    for i in range(len(cha.gen_stats)):
-        key=list(cha.gen_stats)[i]
+    for i in range(len(cha.pie_gen_stats)):
+        key=list(cha.pie_gen_stats)[i]
         if key in []:#nerf
-            cha.gen_stats[key]=max((a.gen_stats[key]/a.ratio_when_borned+b.gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]/a.ratio_when_borned+b.pie_gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in []:#enlagrge
-            cha.gen_stats[key]=max((a.gen_stats[key]*a.ratio_when_borned+b.gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]*a.ratio_when_borned+b.pie_gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
         else:
-            cha.gen_stats[key]=max((a.gen_stats[key]+b.gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]+b.pie_gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
             
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]

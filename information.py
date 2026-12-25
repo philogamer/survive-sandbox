@@ -26,6 +26,7 @@ class Mapstore:
         self.setting_button=None
         self.choose_buttons=[]
         self.graph_buttons=[]
+        self.pie_buttons=[]
         self.setting_on=False
 class Environment:
     def __init__(self):
@@ -49,6 +50,11 @@ class Pie:
                     'pos2':(0,0),
                 },
                 'hunger_gene':{
+                    'percent':0.85,
+                    'pos1':(0,0),
+                    'pos2':(0,0),
+                },
+                'balance_gene':{
                     'percent':0.85,
                     'pos1':(0,0),
                     'pos2':(0,0),
@@ -154,7 +160,7 @@ class Character:
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         self.state='none'
-        self.gen_stats={
+        self.pie_gen_stats={
             #decision
             'thirst_weight':random.uniform(0.8,1.2),
         }
@@ -301,6 +307,9 @@ type_info={
     'graph':{'on':True,'script':'line graph'},
     'bar':{'on':False,'script':'bar chart'},
     'pie':{'on':False,'script':'pie chart'},
+}
+show_pie_info={
+    'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight'},
 }
         
 show_graph_info={
