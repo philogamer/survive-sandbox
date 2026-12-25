@@ -14,8 +14,8 @@ def button(msto,mouse_pos):
     setting_button(msto,mouse_pos)
     if msto.graph_on: choose_feature_on_graph(msto,mouse_pos)
 def choose_feature_on_graph(msto,mouse_pos):
-    for i in range(len(msto.buttons)):
-        a=msto.buttons[i]
+    for i in range(len(msto.graph_buttons)):
+        a=msto.graph_buttons[i]
         if a.rect.collidepoint(mouse_pos) and pygame.mouse.get_just_pressed()[0]:
             key=list(show_graph_info)[i]
             for j in list(show_graph_info):
@@ -45,8 +45,8 @@ def draw_setting_screen(msto,info):
             name=list(show_graph_info)[i]
             on=show_graph_info[name]['on']
             if on: key=name
-            msto.buttons[i].draw(on)
-            write(show_graph_info[name]['script'],font,(240,240,240),(900,msto.buttons[i].pos.y-10),screen)
+            msto.graph_buttons[i].draw(on)
+            write(show_graph_info[name]['script'],font,(240,240,240),(900,msto.graph_buttons[i].pos.y-7),screen)
         draw_graph(info,key)
     else:
         msto.setting_button.draw(False)
@@ -58,16 +58,16 @@ def draw_graph(info,key):
         if j>max: max=j
     a=0
     for k in info.list_store[key]:
-        x=a*5+200
-        y=-k/max*350+500
+        x=a*6+80
+        y=-k/max*350+460
         line_list.append((x,y))
         a+=1
-    write('AVERAGE VALUE GRAPH',font,(240,240,240),(200,50),screen)
+    write('AVERAGE VALUE GRAPH',font,(240,240,240),(150,10),screen)
     if len(line_list)>1:pygame.draw.lines(screen,(200,0,0),False,line_list,6)
-    pygame.draw.line(screen,(0,0,250),(190,505),(190,130),10)
-    pygame.draw.line(screen,(0,0,250),(190,500),(800,500),10)
+    pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
+    pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
     for i in range(len(line_list)):
-        if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=3:
+        if pygame.math.Vector2.magnitude(mouse_pos-pygame.Vector2(line_list[i]))<=2.5:
             num=round(info.list_store[key][i],2)
             write(str(num),font,(255,70,200),pygame.Vector2(line_list[i])-pygame.Vector2(20,50),screen)
 def take_average(msto,info):
@@ -92,7 +92,7 @@ def set_up(msto):
     for i in range(len(list(show_graph_info))):
         x=850
         y=10+i*40
-        msto.buttons.append(Button(pygame.Vector2(x,y)))
+        msto.graph_buttons.append(Button(pygame.Vector2(x,y)))
     msto.setting_button=Button(pygame.Vector2(1350,20))
 def born_first(msto,number):
     gacha=list(range(0,60))

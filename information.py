@@ -20,7 +20,7 @@ class Mapstore:
         self.foods=[]
         self.routine=5
         self.setting_button=None
-        self.buttons=[]
+        self.graph_buttons=[]
         self.graph_on=False
 class Environment:
     def __init__(self):
@@ -273,6 +273,12 @@ class Button:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         pygame.draw.ellipse(screen,(80,255,140),self.rect,3)
         if on: pygame.draw.circle(screen,(80,255,140),self.pos+pygame.Vector2(self.w/2,self.w/2),self.w/2-5)
+
+type_info={
+    'graph':{'on':True,'script':'line graph'},
+    'bar':{'on':False,'script':'bar chart'},
+    'pie':{'on':False,'script':'pie chart'},
+}
         
 show_graph_info={
     #sense
