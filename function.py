@@ -100,7 +100,6 @@ def take_percentage(msto,key):
         for i in msto.characters:
             take=i.pie_stats[cha_variable]
             msto.pie.moment_store[key][take]['percent']+=ratio
-                
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
     r=185
@@ -128,9 +127,9 @@ def draw_pie(pie,key):
     write('PERCENT IN THIS MOMENT',font,(240,240,240),(150,10),screen)
     pygame.draw.circle(screen,(90,90,90),center,r,6)
     if pygame.math.Vector2.magnitude(mouse_pos-center)<r:
-        locate=center+pygame.math.Vector2.normalize(mouse_pos-center)*r
-        angle=math.degrees(math.acos((locate.x-center.x)/r))
-        percent=(angle+90)/360
+        locate=mouse_pos-center
+        angle=(math.degrees(math.atan2(locate.y,locate.x))+90)%360
+        percent=angle/360
         for i in list(pie.moment_store[key]):
             if pie.moment_store[key][i]['percent']>percent:
                 write(str(round(pie.moment_store[key][i]['percent']*100,2))+'%',font,(255,70,200),mouse_pos-pygame.Vector2(0,30),screen)
