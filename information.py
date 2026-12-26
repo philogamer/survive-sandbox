@@ -44,24 +44,15 @@ class Pie:
     def __init__(self):
         self.moment_store={
             'thirst_and_hun_gene':{
-                'thirst_gene':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),
-                },
-                'hunger_gene':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
-                'balance_gene':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
+                'thirst_gene':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'prefer water'},
+                'hunger_gene':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'prefer food'},
             },
             'state':{
-                'rest':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),
-                },
-                'explore':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
-                'thirsty':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
-                'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
-                'born':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),
-                },
+                'rest':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'rest'},
+                'explore':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'explore'},
+                'thirsty':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'thirsty'},
+                'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'hungry'},
+                'born':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'in heat'},
             },
         }
              

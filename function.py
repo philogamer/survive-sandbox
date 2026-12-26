@@ -83,20 +83,16 @@ def take_percentage(msto,key):
         cha_variable=show_pie_info[key]['key_link']
         a=list(msto.pie.moment_store[key])[0]
         b=list(msto.pie.moment_store[key])[1]
-        c=list(msto.pie.moment_store[key])[2]
         for i in msto.characters:
             if i.pie_gen_stats[cha_variable]<1:
                 msto.pie.moment_store[key][a]['percent']+=ratio
-            elif i.pie_gen_stats[cha_variable]>1:
+            else:
                 msto.pie.moment_store[key][b]['percent']+=ratio
-        msto.pie.moment_store[key][c]['percent']=1-msto.pie.moment_store[key][a]['percent']-msto.pie.moment_store[key][b]['percent']
     elif key in ['state']:
         cha_variable=show_pie_info[key]['key_link']
         for i in msto.characters:
             take=i.pie_stats[cha_variable]
             msto.pie.moment_store[key][take]['percent']+=ratio
-        print(msto.pie.moment_store[key]['born']['percent'],msto.pie.moment_store[key]['explore']['percent'],msto.pie.moment_store[key]['hungry']['percent'],
-              msto.pie.moment_store[key]['thirsty']['percent'],msto.pie.moment_store[key]['rest']['percent'],sep='\n')
                 
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
@@ -124,6 +120,16 @@ def draw_pie(pie,key):
         pygame.draw.line(screen,(90,90,90),center,i,6)
     write('PERCENT IN THIS MOMENT',font,(240,240,240),(150,10),screen)
     pygame.draw.circle(screen,(90,90,90),center,r,6)
+    if pygame.math.Vector2.magnitude(mouse_pos-center)<r:
+        locate=center+pygame.math.Vector2.normalize(mouse_pos-center)*r
+        angle=math.degrees(math.acos((locate.x-center.x)/r))
+        percent=(angle+90)/360
+        for i in list(pie.moment_store[key]):
+            if pie.moment_store[key][i]['percent']>percent:
+                write(str(round(pie.moment_store[key][i]['percent']*100,2))+'%',font,(255,70,200),mouse_pos-pygame.Vector2(0,30),screen)
+                write(pie.moment_store[key][i]['script'],font,(255,70,200),mouse_pos-pygame.Vector2(0,60),screen)
+                break
+            percent-=pie.moment_store[key][i]['percent']
 def draw_graph(info,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     line_list=[]
