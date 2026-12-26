@@ -90,7 +90,13 @@ def take_percentage(msto,key):
             elif i.pie_gen_stats[cha_variable]>1:
                 msto.pie.moment_store[key][b]['percent']+=ratio
         msto.pie.moment_store[key][c]['percent']=1-msto.pie.moment_store[key][a]['percent']-msto.pie.moment_store[key][b]['percent']
-        print(msto.pie.moment_store[key][a]['percent'],msto.pie.moment_store[key][b]['percent'],msto.pie.moment_store[key][c]['percent'],sep='\n')
+    elif key in ['state']:
+        cha_variable=show_pie_info[key]['key_link']
+        for i in msto.characters:
+            take=i.pie_stats[cha_variable]
+            msto.pie.moment_store[key][take]['percent']+=ratio
+        print(msto.pie.moment_store[key]['born']['percent'],msto.pie.moment_store[key]['explore']['percent'],msto.pie.moment_store[key]['hungry']['percent'],
+              msto.pie.moment_store[key]['thirsty']['percent'],msto.pie.moment_store[key]['rest']['percent'],sep='\n')
                 
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
@@ -100,8 +106,8 @@ def position_for_pie(pie,key):
     for i in list(pie.moment_store[key]):
         pie.moment_store[key][i]['pos1']=pygame.Vector2(pos)
         angle+=pie.moment_store[key][i]['percent']*360
-        pos.x=center.x+r*math.cos(math.radians(angle))
-        pos.y=center.y+r*math.sin(math.radians(angle))
+        pos.x=center.x+(r-3)*math.cos(math.radians(angle))
+        pos.y=center.y+(r-3)*math.sin(math.radians(angle))
         pie.moment_store[key][i]['pos2']=pygame.Vector2(pos)
 def draw_pie(pie,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
@@ -216,14 +222,14 @@ def life(msto,dt):
         memory(cha,dt)
         if cha.timer['birth']<cha.gen_stats_graph['birth_cooldown']: cha.timer['birth']+=dt
         check_state(cha)
-        if cha.state=='born': birth(msto,cha,dt)
-        elif cha.state=='hungry': hungry(msto,cha,dt)
-        elif cha.state=='thirsty': thirsty(msto,cha,dt)
-        elif cha.state=='explore': curiousity(msto,cha,dt)
+        if cha.pie_stats['state']=='born': birth(msto,cha,dt)
+        elif cha.pie_stats['state']=='hungry': hungry(msto,cha,dt)
+        elif cha.pie_stats['state']=='thirsty': thirsty(msto,cha,dt)
+        elif cha.pie_stats['state']=='explore': curiousity(msto,cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span']:
             msto.characters.remove(cha)
 def check_state(cha):
-    cha.state='thirsty'
+    cha.pie_stats['state']='rest'
     if cha.food>cha.gen_stats_graph['feel_hungry']:a=1+(cha.food-cha.gen_stats_graph['feel_hungry'])/(cha.gen_stats_graph['feel_full_food']-cha.gen_stats_graph['feel_hungry'])
     else: a=cha.food/cha.gen_stats_graph['feel_hungry']*0.1
     if cha.water>cha.gen_stats_graph['feel_thirsty']: b=1+(cha.water-cha.gen_stats_graph['feel_thirsty'])/(cha.gen_stats_graph['feel_full_water']-cha.gen_stats_graph['feel_thirsty'])
@@ -232,15 +238,15 @@ def check_state(cha):
     if cha.drinking: b*=0.8
     b*=cha.pie_gen_stats['thirst_weight']
     if a>b:
-        cha.state='thirsty'
+        cha.pie_stats['state']='thirsty'
     else:
-        cha.state='hungry'
+        cha.pie_stats['state']='hungry'
     
     if cha.food>cha.gen_stats_graph['feel_hungry'] and cha.water>cha.gen_stats_graph['feel_thirsty']:
         if cha.timer['nothing_to_do']>=cha.gen_stats_graph['curious_start'] :
-            cha.state='explore'
+            cha.pie_stats['state']='explore'
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
-            cha.state='born'
+            cha.pie_stats['state']='born'
     
 def memory(character,dt):
     cha=character
@@ -304,9 +310,11 @@ def hungry(msto,character,dt):
         else:
             cha.speed=cha.gen_stats_graph['normal_speed']
             cha.timer['nothing_to_do']+=dt
+            cha.pie_stats['state']='rest'
     if cha.food>=cha.gen_stats_graph['feel_full_food']:
         cha.eating=False
         cha.timer['nothing_to_do']+=dt
+        cha.pie_stats['state']='rest'
 def find_and_eat(msto,cha,dt):
     eat=False
     target=pygame.Vector2(-10,-10)
@@ -360,9 +368,11 @@ def thirsty(msto,character,dt):
         else:
             cha.speed=cha.gen_stats_graph['normal_speed']
             cha.timer['nothing_to_do']+=dt
+            cha.pie_stats['state']='rest'
     if cha.water>=cha.gen_stats_graph['feel_full_water']:
         cha.drinking=False
         cha.timer['nothing_to_do']+=dt
+        cha.pie_stats['state']='rest'
 def find_and_drink(msto,cha,dt):
     drink=False
     target=pygame.Vector2(-10,-10)
