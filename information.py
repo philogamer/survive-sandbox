@@ -64,7 +64,12 @@ class Pie:
                 'speed_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'speed'},
                 'memory_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'memory'},
                 'think_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'think'},
-            }
+            },
+            'age_structure':{
+                'young':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'young'},
+                'adult':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'adult'},
+                'old':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'old'},
+            },
         }
              
 class Info:
@@ -173,7 +178,10 @@ class Character:
             'memory_cost':6*120/1200/2,
             'think_cost':3*0.05/2,
         }
-        self.pie_gen_stats={      
+        self.pie_gen_stats={  
+            #not really gen
+            'age':0,
+                
             #decision
             'thirst_weight':random.uniform(0.8,1.2),
             
@@ -330,6 +338,7 @@ show_pie_info={
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'state':{'on':False,'script':'present state','key_link':'state'},
     'energy_structure':{'on':False,'script':'energy distribution'},
+    'age_structure':{'on':False,'script':'age distribution','key_link':'age','threshold':[0.3,0.45]},
 }
         
 show_graph_info={

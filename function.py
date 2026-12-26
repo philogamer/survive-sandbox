@@ -79,7 +79,10 @@ def take_percentage(msto,key):
     for i in list(msto.pie.moment_store):
         for j in list(msto.pie.moment_store[i]):
             msto.pie.moment_store[i][j]['percent']=0
-    if key in ['thirst_and_hun_gene','birth_age_position']:#features that compare with a threshold
+    if key in ['age_structure','thirst_and_hun_gene','birth_age_position']:#features that compare with a threshold
+        if key=='age_structure':
+            for i in msto.characters:
+                i.pie_gen_stats['age']=i.age/i.gen_stats_graph['life_span']
         cha_variable=show_pie_info[key]['key_link']
         last_threshold=0
         for j in range(len(show_pie_info[key]['threshold'])):
