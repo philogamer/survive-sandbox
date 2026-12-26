@@ -23,7 +23,7 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running=False
-        if event.type==pygame.MOUSEWHEEL and msto.graph_on:
+        if event.type==pygame.MOUSEWHEEL and msto.setting_on:
             a=0
             for i in msto.graph_buttons:
                 i.pos.y+=10*event.y
