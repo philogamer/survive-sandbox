@@ -306,7 +306,7 @@ type_info={
     'pie':{'on':False,'script':'pie chart'},
 }
 show_pie_info={
-    'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight'},
+    'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
     'state':{'on':False,'script':'present state','key_link':'state'},
 }
         

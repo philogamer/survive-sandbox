@@ -79,15 +79,22 @@ def take_percentage(msto,key):
     for i in list(msto.pie.moment_store):
         for j in list(msto.pie.moment_store[i]):
             msto.pie.moment_store[i][j]['percent']=0
-    if key in ['thirst_and_hun_gene']:#features that compare with 1
+    if key in ['thirst_and_hun_gene']:#features that compare with a threshold
         cha_variable=show_pie_info[key]['key_link']
-        a=list(msto.pie.moment_store[key])[0]
-        b=list(msto.pie.moment_store[key])[1]
-        for i in msto.characters:
-            if i.pie_gen_stats[cha_variable]<1:
-                msto.pie.moment_store[key][a]['percent']+=ratio
-            else:
-                msto.pie.moment_store[key][b]['percent']+=ratio
+        last_threshold=0
+        for j in range(len(show_pie_info[key]['threshold'])):
+            threshold=show_pie_info[key]['threshold'][j]
+            a=list(msto.pie.moment_store[key])[j]
+            print(a)
+            for i in msto.characters:
+                if i.pie_gen_stats[cha_variable]<threshold and i.pie_gen_stats[cha_variable]>=last_threshold:
+                    msto.pie.moment_store[key][a]['percent']+=ratio
+            last_threshold=threshold
+        b=list(msto.pie.moment_store[key])[len(show_pie_info[key]['threshold'])]
+        msto.pie.moment_store[key][b]['percent']=1
+        for j in range(len(show_pie_info[key]['threshold'])):
+            a=list(msto.pie.moment_store[key])[j]
+            msto.pie.moment_store[key][b]['percent']-=msto.pie.moment_store[key][a]['percent']
     elif key in ['state']:
         cha_variable=show_pie_info[key]['key_link']
         for i in msto.characters:
