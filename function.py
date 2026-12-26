@@ -79,7 +79,7 @@ def take_percentage(msto,key):
     for i in list(msto.pie.moment_store):
         for j in list(msto.pie.moment_store[i]):
             msto.pie.moment_store[i][j]['percent']=0
-    if key in ['thirst_and_hun_gene']:#features that compare with a threshold
+    if key in ['thirst_and_hun_gene','birth_age_position']:#features that compare with a threshold
         cha_variable=show_pie_info[key]['key_link']
         last_threshold=0
         for j in range(len(show_pie_info[key]['threshold'])):
@@ -521,15 +521,6 @@ def gen_diversity(cha,parent_1,parent_2):
         d=1/d
         
     cha.ratio_when_borned=(c+d)*0.5
-    for i in range(len(cha.pie_gen_stats)):
-        key=list(cha.pie_gen_stats)[i]
-        if key in []:#nerf
-            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]/a.ratio_when_borned+b.pie_gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
-        elif key in []:#enlagrge
-            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]*a.ratio_when_borned+b.pie_gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
-        else:
-            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]+b.pie_gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
-            
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
         if key in ['normal_speed','view','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
@@ -540,6 +531,17 @@ def gen_diversity(cha,parent_1,parent_2):
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]+b.gen_stats_graph[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
         if key=='nerf_ratio':
             cha.gen_stats_graph[key]=min(cha.gen_stats_graph[key],0.99)
+            
+    for i in range(len(cha.pie_gen_stats)):
+        key=list(cha.pie_gen_stats)[i]
+        if key in []:#nerf
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]/a.ratio_when_borned+b.pie_gen_stats[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
+        elif key in []:#enlagrge
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]*a.ratio_when_borned+b.pie_gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
+        elif key=='birth_age_position':
+            cha.pie_gen_stats[key]=cha.gen_stats_graph['birth_age']/cha.gen_stats_graph['life_span']
+        else:
+            cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]+b.pie_gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
     
     cha.gen_stats_graph['persistence']=max(cha.gen_stats_graph['persistence'],0.5)
     cha.gen_stats_graph['view']=max(cha.gen_stats_graph['view'],cha.w)

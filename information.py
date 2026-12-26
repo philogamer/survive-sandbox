@@ -47,6 +47,11 @@ class Pie:
                 'thirst_gene':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'prefer water'},
                 'hunger_gene':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'prefer food'},
             },
+            'birth_age_position':{
+                'young':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'young'},
+                'fit':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'fit'},
+                'old':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'old'},
+            },
             'state':{
                 'rest':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'rest'},
                 'explore':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'explore'},
@@ -156,9 +161,12 @@ class Character:
         self.pie_stats={
             'state':'none'
         }
-        self.pie_gen_stats={
+        self.pie_gen_stats={      
             #decision
             'thirst_weight':random.uniform(0.8,1.2),
+            
+            #duration
+            'birth_age_position':45/120,
         }
         
         self.gen_stats_graph={
@@ -307,6 +315,7 @@ type_info={
 }
 show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
+    'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'state':{'on':False,'script':'present state','key_link':'state'},
 }
         
