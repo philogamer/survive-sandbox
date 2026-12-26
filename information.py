@@ -59,6 +59,12 @@ class Pie:
                 'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'hungry'},
                 'born':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'in heat'},
             },
+            'energy_structure':{
+                'view_cost':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'view'},
+                'speed_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'speed'},
+                'memory_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'memory'},
+                'think_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'think'},
+            }
         }
              
 class Info:
@@ -159,7 +165,13 @@ class Character:
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         self.pie_stats={
-            'state':'none'
+            'state':'none',
+            
+            #energy_structure
+            'view_cost':1/2,
+            'speed_cost':0.25/2,
+            'memory_cost':6*120/1200/2,
+            'think_cost':3*0.05/2,
         }
         self.pie_gen_stats={      
             #decision
@@ -317,6 +329,7 @@ show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'state':{'on':False,'script':'present state','key_link':'state'},
+    'energy_structure':{'on':False,'script':'energy distribution'},
 }
         
 show_graph_info={

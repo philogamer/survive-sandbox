@@ -85,7 +85,6 @@ def take_percentage(msto,key):
         for j in range(len(show_pie_info[key]['threshold'])):
             threshold=show_pie_info[key]['threshold'][j]
             a=list(msto.pie.moment_store[key])[j]
-            print(a)
             for i in msto.characters:
                 if i.pie_gen_stats[cha_variable]<threshold and i.pie_gen_stats[cha_variable]>=last_threshold:
                     msto.pie.moment_store[key][a]['percent']+=ratio
@@ -100,6 +99,10 @@ def take_percentage(msto,key):
         for i in msto.characters:
             take=i.pie_stats[cha_variable]
             msto.pie.moment_store[key][take]['percent']+=ratio
+    elif key in['energy_structure']: #plus small parts
+        for i in msto.characters:
+            for j in list(msto.pie.moment_store[key]):
+                msto.pie.moment_store[key][j]['percent']+=i.pie_stats[j]*ratio
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
     r=185
@@ -539,6 +542,14 @@ def gen_diversity(cha,parent_1,parent_2):
             cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]*a.ratio_when_borned+b.pie_gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
         elif key=='birth_age_position':
             cha.pie_gen_stats[key]=cha.gen_stats_graph['birth_age']/cha.gen_stats_graph['life_span']
+        elif key =='view_cost':
+            cha.pie_gen_stats[key]=((cha.gen_stats_graph['view']**2)/(60**2)/cha.ratio_when_borned)/cha.gen_stats_graph['normal_food_cost']*0.01
+        elif key =='speed_cost':
+            cha.pie_gen_stats[key]=((cha.gen_stats_graph['normal_speed']+cha.gen_stats_graph['run_speed'])/1600)/cha.gen_stats_graph['normal_food_cost']*0.01
+        elif key =='memory_cost':
+            cha.pie_gen_stats[key]=(round(cha.gen_stats_graph['memory_capacity'])*cha.gen_stats_graph['memory_long']/1200)/cha.gen_stats_graph['normal_food_cost']*0.01
+        elif key =='think_cost':
+            cha.pie_gen_stats[key]=(round(cha.gen_stats_graph['think_range'])*0.05)/cha.gen_stats_graph['normal_food_cost']*0.01
         else:
             cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]+b.pie_gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
     
