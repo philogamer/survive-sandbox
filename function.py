@@ -131,7 +131,11 @@ def draw_pie(pie,key):
     points.append(tuple(pos))
     position_for_pie(pie,key)
     for i in list(pie.moment_store[key]):
-        points.append(tuple(pie.moment_store[key][i]['pos2']))
+        if pie.moment_store[key][i]['percent']!=0:
+            points.append(tuple(pie.moment_store[key][i]['pos2']))
+        if round(pie.moment_store[key][i]['percent']*100,2)==100.00:
+            if tuple(pos) in points: points.remove(tuple(pos))
+    print(points)
     points.pop(len(points)-1)
     for i in points:
         pygame.draw.line(screen,(90,90,90),center,i,6)
