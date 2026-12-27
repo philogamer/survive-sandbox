@@ -188,14 +188,14 @@ def draw_bar(bar,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     position_for_bar(bar,key)
     write('FEATURE DISTRIBUTION',font,(240,240,240),(150,10),screen)
-    pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
-    pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
     for i in list(bar.moment_store[key]):
         rect_tuple=bar.moment_store[key][i]['rect']
         rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
         pygame.draw.rect(screen,(200,0,0),rect)
         pygame.draw.rect(screen,(90,90,90),rect,3)
-        write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0],rect_tuple[1]-60),screen)
+        write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0]+5,rect_tuple[1]-60),screen)
+    pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
+    pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
     for i in list(bar.moment_store[key]):
         rect_tuple=bar.moment_store[key][i]['rect']
         rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
