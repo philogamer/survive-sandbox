@@ -170,13 +170,19 @@ def take_info_for_bar(msto,key):
     for i in list(msto.bar.moment_store):
         for j in list(msto.bar.moment_store[i]):
             msto.bar.moment_store[i][j]['percent']=0
-    if key in ['state']: #variety value of one variable
+    if key in ['state']: #variety value of one variable of character
         cha_variable=show_bar_info[key]['key_link']
         for i in msto.characters:
             take=i.bar_stats[cha_variable]
-            msto.bar.moment_store[key][take]['percent']+=ratio   
+            msto.bar.moment_store[key][take]['percent']+=ratio
+    elif key in ['dead_reason']: #variety value of one variable of system
+        s=max(msto.stc.store[show_bar_info[key]['sum']],1)
+        for i in show_bar_info[key]['part']:
+            a=msto.stc.store[i]
+            msto.bar.moment_store[key][i]['percent']=a/s
+            msto.bar.moment_store[key][i]['value']=a
 def position_for_bar(bar,key):
-    if key in ['state']:
+    if key in ['state','dead_reason']: #percent
         w=700/len(list(bar.moment_store[key]))
         max_l=350
         for i in range(len(list(bar.moment_store[key]))):
@@ -191,8 +197,8 @@ def draw_bar(bar,key):
     for i in list(bar.moment_store[key]):
         rect_tuple=bar.moment_store[key][i]['rect']
         rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
-        pygame.draw.rect(screen,(200,0,0),rect)
-        pygame.draw.rect(screen,(90,90,90),rect,3)
+        pygame.draw.rect(screen,(90,90,90),rect)
+        pygame.draw.rect(screen,(200,0,0),rect,3)
         write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0]+5,rect_tuple[1]-60),screen)
     pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
     pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
@@ -202,6 +208,8 @@ def draw_bar(bar,key):
         if rect.collidepoint(mouse_pos):
             if key in ['state']:
                 write(str(round(bar.moment_store[key][i]['percent']*100,2))+'%',font,(255,70,200),mouse_pos-pygame.Vector2(0,30),screen)
+            elif key in ['dead_reason']:
+                write(str(bar.moment_store[key][i]['value']),font,(255,70,200),mouse_pos-pygame.Vector2(0,30),screen)
 def draw_graph(info,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     line_list=[]

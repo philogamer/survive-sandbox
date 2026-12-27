@@ -61,6 +61,11 @@ class Bar:
                 'hungry':{'percent':0.85,'script':'hungry','rect':(0,0,1,1)},
                 'born':{'percent':0.85,'script':'in heat','rect':(0,0,1,1)},
             },
+            'dead_reason':{
+                'old':{'value':0,'percent':0.15,'script':'old','rect':(0,0,1,1)},
+                'hungry':{'value':0,'percent':0.85,'script':'hungry','rect':(0,0,1,1)},
+                'thirsty':{'value':0,'percent':0.85,'script':'thirsty','rect':(0,0,1,1)},
+            },
         }
 class Pie:
     def __init__(self):
@@ -364,6 +369,7 @@ type_info={
 }
 show_bar_info={
     'state':{'on':True,'script':'present state','key_link':'state'},
+    'dead_reason':{'on':False,'script':'number of death by','part':['old','hungry','thirsty'],'sum':'dead_sum'},
 }
 show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
