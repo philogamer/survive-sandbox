@@ -16,6 +16,7 @@ class Mapstore:
         #chart
         self.pie=Pie()
         self.info=Info()
+        self.bar=Bar()
         
         self.en=Environment()
         self.screen_color=(184, 169, 138)
@@ -27,6 +28,7 @@ class Mapstore:
         self.choose_buttons=[]
         self.graph_buttons=[]
         self.pie_buttons=[]
+        self.bar_buttons=[]
         self.setting_on=False
 class Environment:
     def __init__(self):
@@ -39,7 +41,17 @@ class Environment:
         self.rain_long=2
         self.wet_ratio=0
         self.waters_in_area=0.1
-
+class Bar:
+    def __init__(self):
+        self.moment_store={
+            'state':{
+                'rest':{'percent':0.15,'script':'rest','rect':(0,0,1,1)},
+                'explore':{'percent':0.85,'script':'explore','rect':(0,0,1,1)},
+                'thirsty':{'percent':0.85,'script':'thirsty','rect':(0,0,1,1)},
+                'hungry':{'percent':0.85,'script':'hungry','rect':(0,0,1,1)},
+                'born':{'percent':0.85,'script':'in heat','rect':(0,0,1,1)},
+            },
+        }
 class Pie:
     def __init__(self):
         self.moment_store={
@@ -169,9 +181,10 @@ class Character:
             self.x=later_pos.x
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
-        self.pie_stats={
+        self.bar_stats={
             'state':'none',
-            
+        }
+        self.pie_stats={            
             #energy_structure
             'view_cost':1/2,
             'speed_cost':0.25/2,
@@ -333,14 +346,15 @@ type_info={
     'bar':{'on':False,'script':'bar chart'},
     'pie':{'on':False,'script':'pie chart'},
 }
+show_bar_info={
+    'state':{'on':True,'script':'present state','key_link':'state'},
+}
 show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
-    'state':{'on':False,'script':'present state','key_link':'state'},
     'energy_structure':{'on':False,'script':'energy distribution'},
     'age_structure':{'on':False,'script':'age distribution','key_link':'age','threshold':[0.3,0.45]},
-}
-        
+}   
 show_graph_info={
     #sense
     'view':{'on':False,'script':'view range'},

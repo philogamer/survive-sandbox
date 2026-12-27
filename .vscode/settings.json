@@ -8,6 +8,7 @@
         "environment",
         "graphic",
         "stat that depend on other",
-        "pie"
+        "pie",
+        "bar"
     ]
 }

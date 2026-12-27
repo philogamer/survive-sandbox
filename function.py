@@ -19,6 +19,9 @@ def button(msto,mouse_pos):
     elif type_info['pie']['on']: 
         dic=show_pie_info
         button_list=msto.pie_buttons
+    elif type_info['bar']['on']: 
+        dic=show_bar_info
+        button_list=msto.bar_buttons
     choose_feature(mouse_pos,dic,button_list)
 def choose_feature(mouse_pos,dic,button_list):
     for i in range(len(dic)):
@@ -45,6 +48,7 @@ def draw(msto):
 def draw_setting_screen(msto):
     info=msto.info
     pie=msto.pie
+    bar=msto.bar
     settingscreen.fill((0,0,0,200))
     if msto.setting_on:
         screen.blit(settingscreen)
@@ -62,6 +66,9 @@ def draw_setting_screen(msto):
         elif type_info['pie']['on']: 
             dic=show_pie_info
             button_list=msto.pie_buttons
+        elif type_info['bar']['on']: 
+            dic=show_bar_info
+            button_list=msto.bar_buttons
         for i in range(len(list(dic))):
             name=list(dic)[i]
             on=dic[name]['on']
@@ -69,9 +76,12 @@ def draw_setting_screen(msto):
             button_list[i].draw(on)
             write(dic[name]['script'],font,(240,240,240),(button_list[i].pos.x+50,button_list[i].pos.y-7),screen)
         if type_info['graph']['on']:draw_graph(info,key)
-        if type_info['pie']['on']:
+        elif type_info['pie']['on']:
             take_percentage(msto,key)
             draw_pie(pie,key)
+        elif type_info['bar']['on']:
+            take_info_for_bar(msto,key)
+            draw_bar(bar,key)
     else:
         msto.setting_button.draw(False)
 def take_percentage(msto,key):
@@ -97,11 +107,6 @@ def take_percentage(msto,key):
         for j in range(len(show_pie_info[key]['threshold'])):
             a=list(msto.pie.moment_store[key])[j]
             msto.pie.moment_store[key][b]['percent']-=msto.pie.moment_store[key][a]['percent']
-    elif key in ['state']:
-        cha_variable=show_pie_info[key]['key_link']
-        for i in msto.characters:
-            take=i.pie_stats[cha_variable]
-            msto.pie.moment_store[key][take]['percent']+=ratio
     elif key in['energy_structure']: #plus small parts
         for i in msto.characters:
             for j in list(msto.pie.moment_store[key]):
@@ -142,6 +147,45 @@ def draw_pie(pie,key):
                 write(pie.moment_store[key][i]['script'],font,(255,70,200),mouse_pos-pygame.Vector2(0,60),screen)
                 break
             percent-=pie.moment_store[key][i]['percent']
+def take_info_for_bar(msto,key):
+    ratio=1/len(msto.characters)
+    for i in list(msto.bar.moment_store):
+        for j in list(msto.bar.moment_store[i]):
+            msto.bar.moment_store[i][j]['percent']=0
+    if key in ['state']: #variety value of one variable
+        cha_variable=show_bar_info[key]['key_link']
+        for i in msto.characters:
+            take=i.bar_stats[cha_variable]
+            msto.bar.moment_store[key][take]['percent']+=ratio   
+def position_for_bar(bar,key):
+    if key in ['state']:
+        w=700/len(list(bar.moment_store[key]))
+        max_l=350
+        for i in range(len(list(bar.moment_store[key]))):
+            name=list(bar.moment_store[key])[i]
+            percent=bar.moment_store[key][name]['percent']
+            bar.moment_store[key][name]['rect']=(80+i*w,460-percent*max_l,w,percent*max_l)
+        
+def draw_bar(bar,key):
+    mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
+    position_for_bar(bar,key)
+    write('FEATURE DISTRIBUTION',font,(240,240,240),(150,10),screen)
+    pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
+    pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
+    for i in list(bar.moment_store[key]):
+        bar.moment_store[key][i]['pos1']
+        bar.moment_store[key][i]['pos2']
+        rect_tuple=bar.moment_store[key][i]['rect']
+        rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
+        pygame.draw.rect(screen,(200,0,0),rect)
+        pygame.draw.rect(screen,(90,90,90),rect,3)
+        write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0],rect_tuple[1]-60),screen)
+    for i in list(bar.moment_store[key]):
+        rect_tuple=bar.moment_store[key][i]['rect']
+        rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
+        if rect.collidepoint(mouse_pos):
+            if key in ['state']:
+                write(str(round(bar.moment_store[key][i]['percent']*100,2))+'%',font,(255,70,200),mouse_pos-pygame.Vector2(0,30),screen)
 def draw_graph(info,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     line_list=[]
@@ -194,6 +238,10 @@ def set_up(msto):
         x=850
         y=10+i*40
         msto.pie_buttons.append(Button(pygame.Vector2(x,y)))
+    for i in range(len(list(show_bar_info))):
+        x=850
+        y=10+i*40
+        msto.bar_buttons.append(Button(pygame.Vector2(x,y)))
     msto.setting_button=Button(pygame.Vector2(1350,20))
 def born_first(msto,number):
     gacha=list(range(0,60))
@@ -240,14 +288,14 @@ def life(msto,dt):
         memory(cha,dt)
         if cha.timer['birth']<cha.gen_stats_graph['birth_cooldown']: cha.timer['birth']+=dt
         check_state(cha)
-        if cha.pie_stats['state']=='born': birth(msto,cha,dt)
-        elif cha.pie_stats['state']=='hungry': hungry(msto,cha,dt)
-        elif cha.pie_stats['state']=='thirsty': thirsty(msto,cha,dt)
-        elif cha.pie_stats['state']=='explore': curiousity(msto,cha,dt)
+        if cha.bar_stats['state']=='born': birth(msto,cha,dt)
+        elif cha.bar_stats['state']=='hungry': hungry(msto,cha,dt)
+        elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
+        elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span']:
             msto.characters.remove(cha)
 def check_state(cha):
-    cha.pie_stats['state']='rest'
+    cha.bar_stats['state']='rest'
     if cha.food>cha.gen_stats_graph['feel_hungry']:a=1+(cha.food-cha.gen_stats_graph['feel_hungry'])/(cha.gen_stats_graph['feel_full_food']-cha.gen_stats_graph['feel_hungry'])
     else: a=cha.food/cha.gen_stats_graph['feel_hungry']*0.1
     if cha.water>cha.gen_stats_graph['feel_thirsty']: b=1+(cha.water-cha.gen_stats_graph['feel_thirsty'])/(cha.gen_stats_graph['feel_full_water']-cha.gen_stats_graph['feel_thirsty'])
@@ -256,15 +304,15 @@ def check_state(cha):
     if cha.drinking: b*=0.8
     b*=cha.pie_gen_stats['thirst_weight']
     if a>b:
-        cha.pie_stats['state']='thirsty'
+        cha.bar_stats['state']='thirsty'
     else:
-        cha.pie_stats['state']='hungry'
+        cha.bar_stats['state']='hungry'
     
     if cha.food>cha.gen_stats_graph['feel_hungry'] and cha.water>cha.gen_stats_graph['feel_thirsty']:
         if cha.timer['nothing_to_do']>=cha.gen_stats_graph['curious_start'] :
-            cha.pie_stats['state']='explore'
+            cha.bar_stats['state']='explore'
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
-            cha.pie_stats['state']='born'
+            cha.bar_stats['state']='born'
     
 def memory(character,dt):
     cha=character
@@ -328,11 +376,11 @@ def hungry(msto,character,dt):
         else:
             cha.speed=cha.gen_stats_graph['normal_speed']
             cha.timer['nothing_to_do']+=dt
-            cha.pie_stats['state']='rest'
+            cha.bar_stats['state']='rest'
     if cha.food>=cha.gen_stats_graph['feel_full_food']:
         cha.eating=False
         cha.timer['nothing_to_do']+=dt
-        cha.pie_stats['state']='rest'
+        cha.bar_stats['state']='rest'
 def find_and_eat(msto,cha,dt):
     eat=False
     target=pygame.Vector2(-10,-10)
@@ -386,11 +434,11 @@ def thirsty(msto,character,dt):
         else:
             cha.speed=cha.gen_stats_graph['normal_speed']
             cha.timer['nothing_to_do']+=dt
-            cha.pie_stats['state']='rest'
+            cha.bar_stats['state']='rest'
     if cha.water>=cha.gen_stats_graph['feel_full_water']:
         cha.drinking=False
         cha.timer['nothing_to_do']+=dt
-        cha.pie_stats['state']='rest'
+        cha.bar_stats['state']='rest'
 def find_and_drink(msto,cha,dt):
     drink=False
     target=pygame.Vector2(-10,-10)
