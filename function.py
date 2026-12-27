@@ -106,11 +106,26 @@ def take_percentage(msto,key):
         msto.pie.moment_store[key][b]['percent']=1
         for j in range(len(show_pie_info[key]['threshold'])):
             a=list(msto.pie.moment_store[key])[j]
-            msto.pie.moment_store[key][b]['percent']-=msto.pie.moment_store[key][a]['percent']
+            msto.pie.moment_store[key][b]['percent']-=round(msto.pie.moment_store[key][a]['percent'],2)
     elif key in['energy_structure']: #plus small parts
         for i in msto.characters:
             for j in list(msto.pie.moment_store[key]):
                 msto.pie.moment_store[key][j]['percent']+=i.pie_stats[j]*ratio
+    elif key in['dead_reason']: #small feature store through time divide with a sum
+        if key in ['dead_reason']:
+            if msto.stc.store[show_pie_info[key]['sum']]==0:
+                for i in range(len(list(msto.pie.moment_store[key]))):
+                    name=list(msto.pie.moment_store[key])[i]
+                    msto.pie.moment_store[key][name]['percent']=0
+                    if name=='none':
+                        msto.pie.moment_store[key][name]['percent']=1
+                return
+        s=msto.stc.store[show_pie_info[key]['sum']]
+        for i in show_pie_info[key]['part']:
+            a=msto.stc.store[i]
+            msto.pie.moment_store[i]['percent']=a/s
+        msto.pie.moment_store[key]['none']['percent']=0
+            
 def position_for_pie(pie,key):
     center=pygame.Vector2(435,275)
     r=185
@@ -297,7 +312,11 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span']:
+            msto.stc.store['dead_sum']+=1
             msto.characters.remove(cha)
+            if cha.age>cha.gen_stats_graph['life_span']: msto.stc.store['old']+=1
+            elif cha.water<=0: msto.stc.store['thirsty']+=1
+            elif cha.food<=0: msto.stc.store['hungry']+=1
 def check_state(cha):
     cha.bar_stats['state']='rest'
     if cha.food>cha.gen_stats_graph['feel_hungry']:a=1+(cha.food-cha.gen_stats_graph['feel_hungry'])/(cha.gen_stats_graph['feel_full_food']-cha.gen_stats_graph['feel_hungry'])

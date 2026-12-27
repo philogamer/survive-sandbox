@@ -13,6 +13,7 @@ class Constore:
         self.new=True        
 class Mapstore:
     def __init__(self):
+        self.stc=Store_for_chart()
         #chart
         self.pie=Pie()
         self.info=Info()
@@ -41,6 +42,15 @@ class Environment:
         self.rain_long=2
         self.wet_ratio=0
         self.waters_in_area=0.1
+class Store_for_chart:
+    def __init__(self):
+        self.store={
+            #death
+            'old':0,
+            'hungry':0,
+            'thirsty':0,
+            'dead_sum':0,
+        }
 class Bar:
     def __init__(self):
         self.moment_store={
@@ -81,6 +91,12 @@ class Pie:
                 'young':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'young'},
                 'adult':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'adult'},
                 'old':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'old'},
+            },
+            'dead_reason':{
+                'old':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'old'},
+                'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'hungry'},
+                'thirsty':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'thirsty'},
+                'none':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'no death yet'},
             },
         }
              
@@ -354,6 +370,7 @@ show_pie_info={
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'energy_structure':{'on':False,'script':'energy distribution'},
     'age_structure':{'on':False,'script':'age distribution','key_link':'age','threshold':[0.3,0.45]},
+    'dead_reason':{'on':False,'script':'cause of death','part':['old','hungry','thirsty'],'sum':'dead_sum'},
 }   
 show_graph_info={
     #sense
