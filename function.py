@@ -123,7 +123,7 @@ def take_percentage(msto,key):
         s=msto.stc.store[show_pie_info[key]['sum']]
         for i in show_pie_info[key]['part']:
             a=msto.stc.store[i]
-            msto.pie.moment_store[i]['percent']=a/s
+            msto.pie.moment_store[key][i]['percent']=a/s
         msto.pie.moment_store[key]['none']['percent']=0
             
 def position_for_pie(pie,key):
@@ -150,7 +150,6 @@ def draw_pie(pie,key):
             points.append(tuple(pie.moment_store[key][i]['pos2']))
         if round(pie.moment_store[key][i]['percent']*100,2)==100.00:
             if tuple(pos) in points: points.remove(tuple(pos))
-    print(points)
     points.pop(len(points)-1)
     for i in points:
         pygame.draw.line(screen,(90,90,90),center,i,6)
@@ -192,8 +191,6 @@ def draw_bar(bar,key):
     pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
     pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
     for i in list(bar.moment_store[key]):
-        bar.moment_store[key][i]['pos1']
-        bar.moment_store[key][i]['pos2']
         rect_tuple=bar.moment_store[key][i]['rect']
         rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
         pygame.draw.rect(screen,(200,0,0),rect)
