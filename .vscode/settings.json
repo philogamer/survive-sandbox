@@ -9,6 +9,7 @@
         "graphic",
         "stat that depend on other",
         "pie",
-        "bar"
+        "bar",
+        "sense"
     ]
 }

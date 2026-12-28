@@ -267,6 +267,9 @@ class Character:
             'nothing_to_do':0,
             'explore':0,
         }
+        #sense
+        self.vision=[]
+        self.touch=[]
         
         #born
         self.ratio_when_borned=1

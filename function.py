@@ -189,7 +189,6 @@ def position_for_bar(bar,key):
             name=list(bar.moment_store[key])[i]
             percent=bar.moment_store[key][name]['percent']
             bar.moment_store[key][name]['rect']=(80+i*w,460-percent*max_l,w,percent*max_l)
-        
 def draw_bar(bar,key):
     mouse_pos=pygame.Vector2(pygame.mouse.get_pos())
     position_for_bar(bar,key)
@@ -306,6 +305,7 @@ def born_food(msto,number):
 
 def life(msto,dt):
     for cha in msto.characters:
+        sense(msto,cha)
         cha.age+=dt
         cha.water-=cha.gen_stats_graph['normal_water_cost']*dt
         cha.food-=cha.gen_stats_graph['normal_food_cost']*dt
@@ -341,7 +341,16 @@ def check_state(cha):
             cha.bar_stats['state']='explore'
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
-    
+
+def sense(msto,character):
+    cha=character
+    cha.vision=[]
+    cha.touch=[]
+    for i in msto.waters+msto.foods:
+        if i.rect.colliderect(cha.rect):
+            cha.touch.append(i)
+        if i.rect.colliderect(cha.view_rect):
+            cha.vision.append(i)
 def memory(character,dt):
     cha=character
     for i in cha.timer['memory']:
@@ -376,12 +385,12 @@ def curiousity_move(msto,cha,dt):
         if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
-    for i in msto.waters:
-        if i.rect.colliderect(cha.rect):
+    for i in cha.touch:
+        if isinstance(i,Water):
             if cha.pos not in cha.memory: 
                 cha.memory.append(pygame.Vector2(cha.pos))
                 cha.timer['memory'].append(0)
-                cha.direction=pygame.Vector2(0,0)
+                break
     cha.gen_stats_graph['ratio_move_cost']=((cha.speed)/100)*1.5
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     else: 
@@ -422,13 +431,14 @@ def find_and_eat(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
-    for i in msto.foods:
-        if i.rect.colliderect(cha.rect):
+    for i in cha.touch:
+        if isinstance(i,Food):
             eat=True
             cha.food+=1
             msto.foods.remove(i)
             break
-        if i.rect.colliderect(cha.view_rect):
+    for i in cha.vision:
+        if isinstance(i,Food):
             target=i.pos
             break
     if eat:
@@ -494,8 +504,8 @@ def find_and_drink(msto,cha,dt):
         if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
-    for i in msto.waters:
-        if i.rect.colliderect(cha.rect) and i.store>=10*dt:
+    for i in cha.touch:
+        if isinstance(i,Water) and i.store>=dt*10:
             cha.decided=False
             drink=True
             cha.water+=dt*10
@@ -504,7 +514,8 @@ def find_and_drink(msto,cha,dt):
                 cha.memory.append(pygame.Vector2(cha.pos))
                 cha.timer['memory'].append(0)
             break
-        if i.rect.colliderect(cha.view_rect) and not cha.decided and not i.store<=0:
+    for i in cha.vision:
+        if isinstance(i,Water) and not cha.decided and not i.store<=0:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
             direction=i.center-check
             if abs(direction.x)<=cha.speed*dt:
@@ -535,6 +546,7 @@ def find_and_drink(msto,cha,dt):
                         cha.decided=True
                         cha.direction=pygame.Vector2(direction)
                         break
+            break
     if drink:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
