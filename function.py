@@ -381,6 +381,7 @@ def curiousity_move(msto,cha,dt):
             if cha.pos not in cha.memory: 
                 cha.memory.append(pygame.Vector2(cha.pos))
                 cha.timer['memory'].append(0)
+                cha.direction=pygame.Vector2(0,0)
     cha.gen_stats_graph['ratio_move_cost']=((cha.speed)/100)*1.5
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     else: 
