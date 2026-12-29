@@ -119,6 +119,12 @@ class Info:
             'normal_speed': 0,
             'nerf_ratio': 0,
             
+            #durability
+            'breath_hold':0,
+            
+            #size
+            'height':0,
+            
             #mind
             'persistence':0,
             'memory_capacity':0,
@@ -158,6 +164,12 @@ class Info:
             'run_speed':[],
             'normal_speed': [],
             'nerf_ratio': [],
+            
+            #durability
+            'breath_hold':[],
+            
+            #size
+            'height':[],
 
             #mind
             'persistence':[],
@@ -234,6 +246,12 @@ class Character:
             'run_speed': 300,
             'normal_speed': 100,
             'nerf_ratio': 0.7,
+            
+            #durability
+            'breath_hold':3,
+            
+            #size
+            'height':15,
             
             #mind
             'persistence':5,
@@ -393,6 +411,12 @@ show_graph_info={
     'run_speed':{'on':False,'script':'speed when see target'},
     'normal_speed':{'on':True,'script':'normal move speed'},
     'nerf_ratio':{'on':False,'script':'slow down ratio'},
+            
+    #durability
+    'breath_hold':{'on':False,'script':'breath-holding time'},
+            
+    #size
+    'height':{'on':False,'script':'height'},
     
     #mind
     'persistence':{'on':False,'script':'persistence in moving'},    
