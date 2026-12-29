@@ -421,7 +421,7 @@ class Water:
         self.deep_center=pygame.Vector2(random.uniform(10,self.w),random.uniform(10,self.h))
         self.screen=pygame.Surface((self.w,self.h),pygame.SRCALPHA)
         self.physical={
-            'soft':100,
+            'soft':80,
         }
     def draw(self,screen_color):
         screen.blit(self.img,self.pos)
