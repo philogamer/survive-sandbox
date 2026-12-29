@@ -122,6 +122,8 @@ class Info:
             'view': 0,
             
             'soft':0,
+            'soft_bot':0,
+            'soft_top':0, 
             
             #speed
             'run_speed':0,
@@ -173,6 +175,8 @@ class Info:
             'view': [],
             
             'soft':[],
+            'soft_bot':[],
+            'soft_top':[], 
             
             #speed
             'run_speed':[],
@@ -240,6 +244,9 @@ class Character:
         self.bar_stats={
             'state':'none',
         }
+        self.bar_gen_stats={
+                       
+        }
         self.pie_stats={            
             #energy_structure
             'view_cost':0,
@@ -267,6 +274,8 @@ class Character:
             'view': 60,
             
             'soft':0.67,
+            'soft_bot':1,
+            'soft_top':100, 
             
             #speed
             'run_speed': 300,
@@ -476,6 +485,8 @@ show_graph_info={
     'view':{'on':False,'script':'view range'},
             
     'soft':{'on':False,'script':'soft sensitive'},
+    'soft_bot':{'on':False,'script':'soft lowest sense'},
+    'soft_top':{'on':False,'script':'soft highest sense'}, 
             
     #speed
     'run_speed':{'on':False,'script':'speed when see target'},
