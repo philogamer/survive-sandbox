@@ -703,6 +703,7 @@ def gen_diversity(cha,parent_1,parent_2):
     
     cha.gen_stats_graph['persistence']=max(cha.gen_stats_graph['persistence'],0.5)
     cha.gen_stats_graph['view']=max(cha.gen_stats_graph['view'],cha.w)
+    cha.gen_stats_graph['soft_top']=max(cha.gen_stats_graph['soft_top'],cha.gen_stats_graph['soft_bot'])
     cha.gen_stats_graph['feel_hungry']=min(cha.gen_stats_graph['feel_full_food']-0.5,cha.gen_stats_graph['feel_hungry'])
     cha.gen_stats_graph['feel_thirsty']=min(cha.gen_stats_graph['feel_full_water']-0.5,cha.gen_stats_graph['feel_thirsty'])
     cha.gen_stats_graph['bad_hungry']=min(cha.gen_stats_graph['bad_hungry'],cha.gen_stats_graph['feel_hungry'])

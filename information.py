@@ -377,7 +377,7 @@ class Character:
                 +0.4*(dic['height']/15)**2/ratio
                 +0.2*(dic['breath_hold']/3)**1.5/ratio**0.5
                 +0.3*dic['focus']**2/ratio
-                +3.5*dic['soft']**2/ratio)/ratio*0.0022
+                +3.5*dic['soft']**2/ratio*((dic['soft_top']-dic['soft_bot'])/99))/ratio*0.0022
         divide=base*ratio/0.0022
         dic['normal_food_cost']=base*2
         dic['normal_water_cost']=base
@@ -389,7 +389,7 @@ class Character:
         pie_dic['height_cost']=0.4*(dic['height']/15)**2/ratio/divide
         pie_dic['breath_cost']=0.2*(dic['breath_hold']/3)**1.5/ratio**0.5/divide
         pie_dic['focus_cost']=0.3*dic['focus']**2/ratio/divide
-        pie_dic['soft_cost']=3.5*dic['soft']**2/ratio/divide
+        pie_dic['soft_cost']=3.5*dic['soft']**2/ratio*((dic['soft_top']-dic['soft_bot'])/99)/divide
         
         dic['careful']=dic['focus']/(dic['focus']+dic['height']/15)
         
