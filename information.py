@@ -123,6 +123,8 @@ class Info:
             
             #durability
             'breath_hold':0,
+            'recovery':0,
+            'careful':0,
             
             #size
             'height':0,
@@ -169,6 +171,8 @@ class Info:
             
             #durability
             'breath_hold':[],
+            'recovery':[],
+            'careful':[],
             
             #size
             'height':[],
@@ -253,6 +257,8 @@ class Character:
             
             #durability
             'breath_hold':3,
+            'recovery':0.05,
+            'careful':0,#not really gen
             
             #size
             'height':15,
@@ -317,6 +323,7 @@ class Character:
         self.drinking=False
         
         #state
+        self.blood=1
         self.food=3
         self.water=3
         self.age=0
@@ -327,7 +334,7 @@ class Character:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats_graph['view']/2,self.pos.y+self.w/2-self.gen_stats_graph['view']/2,self.gen_stats_graph['view'],self.gen_stats_graph['view'])
     
-    def cost(self):
+    def set_up(self):
         dic=self.gen_stats_graph
         ratio=self.ratio_when_borned
         pie_dic=self.pie_stats
@@ -340,12 +347,15 @@ class Character:
         divide=base*ratio/0.0038
         dic['normal_food_cost']=base*2
         dic['normal_water_cost']=base
+        
         pie_dic['view_cost']=(dic['view']**2)/(60**2)/ratio/divide
         pie_dic['speed_cost']=(dic['normal_speed']+dic['run_speed'])/1600/divide
         pie_dic['memory_cost']=round(dic['memory_capacity'])*dic['memory_long']/1200/divide
         pie_dic['think_cost']=round(dic['think_range'])*0.05/divide
         pie_dic['height_cost']=0.4*(dic['height']/15)**2/ratio/divide
         pie_dic['breath_cost']=0.2*(dic['breath_hold']/3)**1.5/ratio**0.5/divide
+        
+        dic['careful']=1/(dic['height']/15*2)
         
     def draw(self):
         screen.blit(self.img,self.pos)
@@ -439,6 +449,8 @@ show_graph_info={
             
     #durability
     'breath_hold':{'on':False,'script':'breath-holding time'},
+    'recovery':{'on':False,'script':'recovery speed'},
+    'careful':{'on':False,'script':'careful'},
             
     #size
     'height':{'on':False,'script':'height'},

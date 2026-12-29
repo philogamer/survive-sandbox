@@ -273,7 +273,7 @@ def born_first(msto,number):
         pos=random.choice(gacha)
         cha=Character(pos,pygame.Vector2(-1,-1))
         msto.characters.append(cha)
-        cha.cost()
+        cha.set_up()
         gacha.remove(pos)
         a+=1
 def born_water(msto,size):
@@ -319,6 +319,7 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='hungry': hungry(msto,cha,dt)
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
+        injury(cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning:
             msto.stc.store['dead_sum']+=1
             msto.characters.remove(cha)
@@ -346,6 +347,17 @@ def check_state(cha):
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
 
+def injury(cha,dt):
+    cha.blood=min(1,cha.blood)
+    if cha.direction!=pygame.Vector2(0,0):
+        risk=0.008*(cha.speed/100)**2*(1-cha.gen_stats_graph['careful'])
+        if random.uniform(0,1)<risk:
+            cha.blood-=random.uniform(0.1,0.2)
+        if cha.blood<1:
+            cha.blood-=cha.speed/100*0.03*dt
+            if cha.food>cha.gen_stats_graph['recovery']*dt:
+                cha.blood+=cha.gen_stats_graph['recovery']*dt
+                cha.food-=cha.gen_stats_graph['recovery']*dt
 def drown(msto,cha,dt):
     for i in msto.waters:
         if i.rect.colliderect(cha.rect):
@@ -665,7 +677,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.food=(a.gen_stats_graph['birth_cost']+b.gen_stats_graph['birth_cost'])
     cha.water=(a.gen_stats_graph['birth_cost']+b.gen_stats_graph['birth_cost'])
     #energy cost
-    cha.cost()
+    cha.set_up()
     
         
     cha.speed=cha.gen_stats_graph['normal_speed']
