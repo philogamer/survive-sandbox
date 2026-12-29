@@ -646,7 +646,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
-        if key in ['view','normal_speed','breath_hold','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+        if key in ['view','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in ['nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
