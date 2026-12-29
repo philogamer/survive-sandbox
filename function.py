@@ -271,7 +271,9 @@ def born_first(msto,number):
     a=0
     while a<number:
         pos=random.choice(gacha)
-        msto.characters.append(Character(pos,pygame.Vector2(-1,-1)))
+        cha=Character(pos,pygame.Vector2(-1,-1))
+        msto.characters.append(cha)
+        cha.cost()
         gacha.remove(pos)
         a+=1
 def born_water(msto,size):
@@ -631,7 +633,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
-        if key in ['view','normal_speed','breath_hold','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+        if key in ['view','normal_speed','breath_hold','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in ['nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
@@ -648,14 +650,6 @@ def gen_diversity(cha,parent_1,parent_2):
             cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]*a.ratio_when_borned+b.pie_gen_stats[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
         elif key=='birth_age_position':
             cha.pie_gen_stats[key]=cha.gen_stats_graph['birth_age']/cha.gen_stats_graph['life_span']
-        elif key =='view_cost':
-            cha.pie_gen_stats[key]=((cha.gen_stats_graph['view']**2)/(60**2)/cha.ratio_when_borned)/cha.gen_stats_graph['normal_food_cost']*0.01
-        elif key =='speed_cost':
-            cha.pie_gen_stats[key]=((cha.gen_stats_graph['normal_speed']+cha.gen_stats_graph['run_speed'])/1600)/cha.gen_stats_graph['normal_food_cost']*0.01
-        elif key =='memory_cost':
-            cha.pie_gen_stats[key]=(round(cha.gen_stats_graph['memory_capacity'])*cha.gen_stats_graph['memory_long']/1200)/cha.gen_stats_graph['normal_food_cost']*0.01
-        elif key =='think_cost':
-            cha.pie_gen_stats[key]=(round(cha.gen_stats_graph['think_range'])*0.05)/cha.gen_stats_graph['normal_food_cost']*0.01
         else:
             cha.pie_gen_stats[key]=max((a.pie_gen_stats[key]+b.pie_gen_stats[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
     
@@ -671,8 +665,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.food=(a.gen_stats_graph['birth_cost']+b.gen_stats_graph['birth_cost'])
     cha.water=(a.gen_stats_graph['birth_cost']+b.gen_stats_graph['birth_cost'])
     #energy cost
-    cha.gen_stats_graph['normal_food_cost']=((cha.gen_stats_graph['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats_graph['normal_speed']+cha.gen_stats_graph['run_speed'])/1600+round(cha.gen_stats_graph['memory_capacity'])*cha.gen_stats_graph['memory_long']/1200+round(cha.gen_stats_graph['think_range'])*0.05)*0.01/cha.ratio_when_borned
-    cha.gen_stats_graph['normal_water_cost']=((cha.gen_stats_graph['view']**2)/(60**2)/cha.ratio_when_borned+(cha.gen_stats_graph['normal_speed']+cha.gen_stats_graph['run_speed'])/1600+round(cha.gen_stats_graph['memory_capacity'])*cha.gen_stats_graph['memory_long']/1200+round(cha.gen_stats_graph['think_range'])*0.05)*0.005/cha.ratio_when_borned
+    cha.cost()
     
         
     cha.speed=cha.gen_stats_graph['normal_speed']

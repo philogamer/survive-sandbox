@@ -93,6 +93,8 @@ class Pie:
                 'speed_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'speed'},
                 'memory_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'memory'},
                 'think_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'think'},
+                'height_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'height'},
+                'breath_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'breath hold'},
             },
             'age_structure':{
                 'young':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'young'},
@@ -222,10 +224,12 @@ class Character:
         }
         self.pie_stats={            
             #energy_structure
-            'view_cost':1/2,
-            'speed_cost':0.25/2,
-            'memory_cost':6*120/1200/2,
-            'think_cost':3*0.05/2,
+            'view_cost':0,
+            'speed_cost':0,
+            'memory_cost':0,
+            'think_cost':0,
+            'height_cost':0,
+            'breath_cost':0,
         }
         self.pie_gen_stats={  
             #not really gen
@@ -300,8 +304,8 @@ class Character:
         self.memory=[]
         
         #energy cost
-        self.gen_stats_graph['normal_food_cost']=((self.gen_stats_graph['view']**2)/(60**2)+(self.gen_stats_graph['normal_speed']+self.gen_stats_graph['run_speed'])/1600+round(self.gen_stats_graph['memory_capacity'])*self.gen_stats_graph['memory_long']/1200+round(self.gen_stats_graph['think_range'])*0.05)*0.01
-        self.gen_stats_graph['normal_water_cost']=((self.gen_stats_graph['view']**2)/(60**2)+(self.gen_stats_graph['normal_speed']+self.gen_stats_graph['run_speed'])/1600+round(self.gen_stats_graph['memory_capacity'])*self.gen_stats_graph['memory_long']/1200+round(self.gen_stats_graph['think_range'])*0.05)*0.005
+        self.gen_stats_graph['normal_food_cost']=0
+        self.gen_stats_graph['normal_water_cost']=0
         self.gen_stats_graph['ratio_move_cost']=0
         
         #decision
@@ -322,6 +326,27 @@ class Character:
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.view_rect=pygame.Rect(self.pos.x+self.w/2-self.gen_stats_graph['view']/2,self.pos.y+self.w/2-self.gen_stats_graph['view']/2,self.gen_stats_graph['view'],self.gen_stats_graph['view'])
+    
+    def cost(self):
+        dic=self.gen_stats_graph
+        ratio=self.ratio_when_borned
+        pie_dic=self.pie_stats
+        base=((dic['view']**2)/(60**2)/ratio
+                +(dic['normal_speed']+dic['run_speed'])/1600
+                +round(dic['memory_capacity'])*dic['memory_long']/1200
+                +round(dic['think_range'])*0.05
+                +0.4*(dic['height']/15)**2/ratio
+                +0.2*(dic['breath_hold']/3)**1.5/ratio**0.5)/ratio*0.0038
+        divide=base*ratio/0.0038
+        dic['normal_food_cost']=base*2
+        dic['normal_water_cost']=base
+        pie_dic['view_cost']=(dic['view']**2)/(60**2)/ratio/divide
+        pie_dic['speed_cost']=(dic['normal_speed']+dic['run_speed'])/1600/divide
+        pie_dic['memory_cost']=round(dic['memory_capacity'])*dic['memory_long']/1200/divide
+        pie_dic['think_cost']=round(dic['think_range'])*0.05/divide
+        pie_dic['height_cost']=0.4*(dic['height']/15)**2/ratio/divide
+        pie_dic['breath_cost']=0.2*(dic['breath_hold']/3)**1.5/ratio**0.5/divide
+        
     def draw(self):
         screen.blit(self.img,self.pos)
         #pygame.draw.rect(screen,(255,0,0),self.rect,1)
