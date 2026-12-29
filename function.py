@@ -370,13 +370,27 @@ def drown(msto,cha,dt):
             else: cha.breath-=1.5*dt
             cha.breath=max(0,cha.breath)
             return cha.breath>cha.gen_stats_graph['breath_hold']
-        
+
+def soft(cha):
+    space=max(round(100-cha.gen_stats_graph['soft']*100),1)
+    range_list=[]
+    a=0
+    for i in range(space,100+space,space):
+        range_list.append((a,i))
+        a=i
+    return range_list
 def sense(msto,character):
     cha=character
+    for key in list(cha.touch_dic):
+        cha.touch_dic[key]=[]
     cha.vision=[]
     cha.touch=[]
+    soft_list=soft(cha)
     for i in msto.waters+msto.foods:
         if i.rect.colliderect(cha.rect):
+            for j in soft_list:
+                if j[0]<=i.physical['soft']<=j[1]:
+                    cha.touch_dic['soft'].append(j)
             cha.touch.append(i)
         if i.rect.colliderect(cha.view_rect):
             cha.vision.append(i)
@@ -460,6 +474,13 @@ def find_and_eat(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
+    for key in list(cha.touch_dic):
+        a=Food(pygame.Vector2(10,10))
+        if key in ['soft']:
+            for j in cha.touch_dic[key]:
+                if j[0]<=a.physical['soft']<=j[1]:
+                    eat=True
+                    break
     for i in cha.touch:
         if isinstance(i,Food):
             eat=True
@@ -533,15 +554,21 @@ def find_and_drink(msto,cha,dt):
         if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
+    for key in list(cha.touch_dic):
+        a=Water(pygame.Vector2(0,0),50,50)
+        if key in ['soft']:
+            for j in cha.touch_dic[key]:
+                if j[0]<=a.physical['soft']<=j[1]:
+                    cha.decided=False
+                    drink=True
+                    if cha.pos not in cha.memory: 
+                        cha.memory.append(pygame.Vector2(cha.pos))
+                        cha.timer['memory'].append(0)
+                    break
     for i in cha.touch:
         if isinstance(i,Water) and i.store>=dt*10:
-            cha.decided=False
-            drink=True
             cha.water+=dt*10
             i.store-=dt*10
-            if cha.pos not in cha.memory: 
-                cha.memory.append(pygame.Vector2(cha.pos))
-                cha.timer['memory'].append(0)
             break
     for i in cha.vision:
         if isinstance(i,Water) and not cha.decided and not i.store<=0:

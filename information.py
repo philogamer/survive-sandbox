@@ -120,6 +120,8 @@ class Info:
             #sense
             'view': 0,
             
+            'soft':0,
+            
             #speed
             'run_speed':0,
             'normal_speed': 0,
@@ -168,6 +170,8 @@ class Info:
         self.list_store={
             #sense
             'view': [],
+            
+            'soft':[],
             
             #speed
             'run_speed':[],
@@ -229,6 +233,9 @@ class Character:
             self.x=later_pos.x
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
+        self.physical={
+            'soft':50,
+        }
         self.bar_stats={
             'state':'none',
         }
@@ -256,6 +263,8 @@ class Character:
         self.gen_stats_graph={
             #sense
             'view': 60,
+            
+            'soft':0.67,
             
             #speed
             'run_speed': 300,
@@ -306,9 +315,13 @@ class Character:
             'nothing_to_do':0,
             'explore':0,
         }
+        
         #sense
         self.vision=[]
         self.touch=[]
+        self.touch_dic={
+            'soft':[],
+        }
         
         #born
         self.ratio_when_borned=1
@@ -394,6 +407,9 @@ class Water:
         self.store=self.max_store
         self.deep_center=pygame.Vector2(random.uniform(10,self.w),random.uniform(10,self.h))
         self.screen=pygame.Surface((self.w,self.h),pygame.SRCALPHA)
+        self.physical={
+            'soft':100,
+        }
     def draw(self,screen_color):
         screen.blit(self.img,self.pos)
         a=math.sqrt(self.w**2+self.h**2)
@@ -417,6 +433,9 @@ class Food:
         self.img=pygame.transform.scale(self.img,(self.w,self.w))
         self.pos=pos
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
+        self.physical={
+            'soft':25,
+        }
     def draw(self):
         screen.blit(self.img,self.pos)
         
@@ -451,6 +470,8 @@ show_pie_info={
 show_graph_info={
     #sense
     'view':{'on':False,'script':'view range'},
+            
+    'soft':{'on':False,'script':'soft sensitive'},
             
     #speed
     'run_speed':{'on':False,'script':'speed when see target'},
