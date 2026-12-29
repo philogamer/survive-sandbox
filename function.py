@@ -386,14 +386,15 @@ def sense(msto,character):
     cha.vision=[]
     cha.touch=[]
     soft_list=soft(cha)
-    for i in msto.waters+msto.foods:
-        if i.rect.colliderect(cha.rect):
-            for j in soft_list:
-                if j[0]<=i.physical['soft']<=j[1]:
-                    cha.touch_dic['soft'].append(j)
-            cha.touch.append(i)
-        if i.rect.colliderect(cha.view_rect):
-            cha.vision.append(i)
+    for i in msto.waters+msto.foods+msto.characters:
+        if i!=cha:
+            if i.rect.colliderect(cha.rect):
+                for j in soft_list:
+                    if j[0]<=i.physical['soft']<=j[1]:
+                        cha.touch_dic['soft'].append(j)
+                cha.touch.append(i)
+            if i.rect.colliderect(cha.view_rect):
+                cha.vision.append(i)
 def memory(character,dt):
     cha=character
     for i in cha.timer['memory']:
@@ -632,23 +633,30 @@ def birth(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
-    for i in msto.characters:
-        if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
-            if i.rect.colliderect(cha.rect):
-                birth=True
-                baby=Character(0,(i.pos+cha.pos)*0.5)
-                gen_diversity(baby,cha,i)
-                msto.characters.append(baby)
-                cha.food-=cha.gen_stats_graph['birth_cost']
-                cha.water-=cha.gen_stats_graph['birth_cost']
-                i.food-=i.gen_stats_graph['birth_cost']
-                i.water-=i.gen_stats_graph['birth_cost']
-                cha.timer['birth']=0
-                i.timer['birth']=0
-                break
-            if i.rect.colliderect(cha.view_rect):
-                target=i.pos
-                break
+    for key in list(cha.touch_dic):
+        if key in ['soft']:
+            for j in cha.touch_dic[key]:
+                if j[0]<=cha.physical['soft']<=j[1]:
+                    birth=True
+                    break
+    for i in cha.touch:
+        if isinstance(i,Character):
+            if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
+                if i.rect.colliderect(cha.rect):
+                    baby=Character(0,(i.pos+cha.pos)*0.5)
+                    gen_diversity(baby,cha,i)
+                    msto.characters.append(baby)
+                    cha.food-=cha.gen_stats_graph['birth_cost']
+                    cha.water-=cha.gen_stats_graph['birth_cost']
+                    i.food-=i.gen_stats_graph['birth_cost']
+                    i.water-=i.gen_stats_graph['birth_cost']
+                    cha.timer['birth']=0
+                    i.timer['birth']=0
+                    break
+    for i in cha.vision:
+        if isinstance(i,Character):
+            target=i.pos
+            break
     if birth:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
