@@ -50,6 +50,7 @@ class Store_for_chart:
             'hungry':0,
             'thirsty':0,
             'drown':0,
+            'blood_loss':0,
             'dead_sum':0,
         }
 class Bar:
@@ -67,6 +68,7 @@ class Bar:
                 'hungry':{'value':0,'percent':0.85,'script':'hungry','rect':(0,0,1,1)},
                 'thirsty':{'value':0,'percent':0.85,'script':'thirsty','rect':(0,0,1,1)},
                 'drown':{'value':0,'percent':0.85,'script':'drowning','rect':(0,0,1,1)},
+                'blood_loss':{'value':0,'percent':0.85,'script':'blood loss','rect':(0,0,1,1)},
             },
         }
 class Pie:
@@ -106,6 +108,7 @@ class Pie:
                 'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'hungry'},
                 'thirsty':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'thirsty'},
                 'drown':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'drowning'},
+                'blood_loss':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'blood loss'},
                 'none':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'no death yet'},
             },
         }
@@ -429,14 +432,14 @@ type_info={
 }
 show_bar_info={
     'state':{'on':True,'script':'present state','key_link':'state'},
-    'dead_reason':{'on':False,'script':'number of death by','part':['old','hungry','thirsty','drown'],'sum':'dead_sum'},
+    'dead_reason':{'on':False,'script':'number of death by','part':['old','hungry','thirsty','drown','blood_loss'],'sum':'dead_sum'},
 }
 show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'energy_structure':{'on':False,'script':'energy distribution'},
     'age_structure':{'on':False,'script':'age distribution','key_link':'age','threshold':[0.3,0.45]},
-    'dead_reason':{'on':False,'script':'cause of death','part':['old','hungry','thirsty','drown'],'sum':'dead_sum'},
+    'dead_reason':{'on':False,'script':'cause of death','part':['old','hungry','thirsty','drown','blood_loss'],'sum':'dead_sum'},
 }   
 show_graph_info={
     #sense

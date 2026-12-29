@@ -198,7 +198,7 @@ def draw_bar(bar,key):
         rect=pygame.Rect(rect_tuple[0],rect_tuple[1],rect_tuple[2],rect_tuple[3])
         pygame.draw.rect(screen,(90,90,90),rect)
         pygame.draw.rect(screen,(200,0,0),rect,3)
-        write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0]+5,rect_tuple[1]-60),screen)
+        write(bar.moment_store[key][i]['script'],font,(255,70,200),(rect_tuple[0]+1,rect_tuple[1]-60),screen)
     pygame.draw.line(screen,(0,0,250),(70,465),(70,90),10)
     pygame.draw.line(screen,(0,0,250),(70,460),(800,460),10)
     for i in list(bar.moment_store[key]):
@@ -320,10 +320,11 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
         injury(cha,dt)
-        if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning:
+        if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning or cha.blood<=0:
             msto.stc.store['dead_sum']+=1
             msto.characters.remove(cha)
             if cha.age>cha.gen_stats_graph['life_span']: msto.stc.store['old']+=1
+            elif cha.blood<=0: msto.stc.store['blood_loss']+=1
             elif drowning: msto.stc.store['drown']+=1
             elif cha.water<=0: msto.stc.store['thirsty']+=1
             elif cha.food<=0: msto.stc.store['hungry']+=1
