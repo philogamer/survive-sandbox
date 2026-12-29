@@ -305,6 +305,7 @@ def born_food(msto,number):
 
 def life(msto,dt):
     for cha in msto.characters:
+        drowning=drown(msto,cha,dt)
         sense(msto,cha)
         cha.age+=dt
         cha.water-=cha.gen_stats_graph['normal_water_cost']*dt
@@ -316,10 +317,11 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='hungry': hungry(msto,cha,dt)
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
-        if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span']:
+        if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning:
             msto.stc.store['dead_sum']+=1
             msto.characters.remove(cha)
             if cha.age>cha.gen_stats_graph['life_span']: msto.stc.store['old']+=1
+            elif drowning: msto.stc.store['drown']+=1
             elif cha.water<=0: msto.stc.store['thirsty']+=1
             elif cha.food<=0: msto.stc.store['hungry']+=1
 def check_state(cha):
@@ -342,6 +344,18 @@ def check_state(cha):
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
 
+def drown(msto,cha,dt):
+    for i in msto.waters:
+        if i.rect.colliderect(cha.rect):
+            center=cha.pos+pygame.Vector2(cha.w,cha.w)
+            d=pygame.math.Vector2.magnitude((i.pos+i.deep_center)-center)
+            ratio=d/math.sqrt(i.w**2+i.h**2)
+            water_depth=i.store-ratio*i.store
+            if water_depth>15: cha.breath+=dt
+            else: cha.breath-=1.5*dt
+            cha.breath=max(0,cha.breath)
+            return cha.breath>3
+        
 def sense(msto,character):
     cha=character
     cha.vision=[]

@@ -49,6 +49,7 @@ class Store_for_chart:
             'old':0,
             'hungry':0,
             'thirsty':0,
+            'drown':0,
             'dead_sum':0,
         }
 class Bar:
@@ -65,6 +66,7 @@ class Bar:
                 'old':{'value':0,'percent':0.15,'script':'old','rect':(0,0,1,1)},
                 'hungry':{'value':0,'percent':0.85,'script':'hungry','rect':(0,0,1,1)},
                 'thirsty':{'value':0,'percent':0.85,'script':'thirsty','rect':(0,0,1,1)},
+                'drown':{'value':0,'percent':0.85,'script':'drowning','rect':(0,0,1,1)},
             },
         }
 class Pie:
@@ -101,6 +103,7 @@ class Pie:
                 'old':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'old'},
                 'hungry':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'hungry'},
                 'thirsty':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'thirsty'},
+                'drown':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'drowning'},
                 'none':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'no death yet'},
             },
         }
@@ -296,6 +299,7 @@ class Character:
         self.water=3
         self.age=0
         self.speed=self.gen_stats_graph['normal_speed']
+        self.breath=0
         
         #setup
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
@@ -372,14 +376,14 @@ type_info={
 }
 show_bar_info={
     'state':{'on':True,'script':'present state','key_link':'state'},
-    'dead_reason':{'on':False,'script':'number of death by','part':['old','hungry','thirsty'],'sum':'dead_sum'},
+    'dead_reason':{'on':False,'script':'number of death by','part':['old','hungry','thirsty','drown'],'sum':'dead_sum'},
 }
 show_pie_info={
     'thirst_and_hun_gene':{'on':True,'script':'prefer in gene','key_link':'thirst_weight','threshold':[1]},
     'birth_age_position':{'on':False,'script':'reproductive age range','key_link':'birth_age_position','threshold':[0.3,0.45]},
     'energy_structure':{'on':False,'script':'energy distribution'},
     'age_structure':{'on':False,'script':'age distribution','key_link':'age','threshold':[0.3,0.45]},
-    'dead_reason':{'on':False,'script':'cause of death','part':['old','hungry','thirsty'],'sum':'dead_sum'},
+    'dead_reason':{'on':False,'script':'cause of death','part':['old','hungry','thirsty','drown'],'sum':'dead_sum'},
 }   
 show_graph_info={
     #sense

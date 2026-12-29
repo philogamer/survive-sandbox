@@ -34,6 +34,7 @@ while running:
                 a+=1
     msto.routine+=dt
     if csto.new:
+        msto=fun.Mapstore()
         fun.set_up(msto)
         fun.born_first(msto,30)
         fun.born_water(msto,1400*700*msto.en.waters_in_area)
@@ -45,7 +46,10 @@ while running:
     fun.button(msto,mouse_pos)
     fun.environment(msto,dt)
     fun.life(msto,dt)
-    fun.draw(msto)
+    if len(msto.characters)<=0:
+        csto.new=True
+    else:
+        fun.draw(msto)
     
     
     
