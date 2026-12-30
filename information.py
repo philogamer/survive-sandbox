@@ -127,11 +127,14 @@ class Info:
     def __init__(self):
         self.moment_store={
             #sense
-            'view': 0,
+            'view': 0, 
+            'color':0,
+            'color_bot':0,
+            'color_top':0,
             
             'soft':0,
             'soft_bot':0,
-            'soft_top':0, 
+            'soft_top':0,
             'depth_feel':0,
             'depth_scare':0,
             
@@ -182,11 +185,14 @@ class Info:
         }
         self.list_store={
             #sense
-            'view': [],
+            'view': [], 
+            'color':[],
+            'color_bot':[],
+            'color_top':[],
             
             'soft':[],
             'soft_bot':[],
-            'soft_top':[], 
+            'soft_top':[],
             'depth_feel':[],
             'depth_scare':[],
             
@@ -252,6 +258,7 @@ class Character:
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
         self.physical={
             'soft':50,
+            'color':90,
         }
         self.bar_stats={
             'state':'none',
@@ -287,6 +294,9 @@ class Character:
             
             #vision
             'view': 60,
+            'color':0.75,
+            'color_bot':1,
+            'color_top':100,
             
             #touch
             'soft':0.67,
@@ -346,7 +356,13 @@ class Character:
         }
         
         #sense
-        self.vision=[]
+        self.vision_dic={
+            'check_range':['color'],
+            
+            'color':[],#example [[class_child,['water','food','character'#guess type depend on soft]]]
+            'color_list':[],#store range know
+            
+        }
         self.touch_dic={
             'check_range':['soft'],
             
@@ -447,6 +463,7 @@ class Water:
         self.screen=pygame.Surface((self.w,self.h),pygame.SRCALPHA)
         self.physical={
             'soft':80,
+            'color':60,
         }
     def draw(self,screen_color):
         screen.blit(self.img,self.pos)
@@ -473,6 +490,7 @@ class Food:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.physical={
             'soft':25,
+            'color':10,
         }
         self.use_limit=60
         self.time=0
@@ -480,13 +498,6 @@ class Food:
         screen.blit(self.img,self.pos)
     def old(self,dt):
         self.time+=dt
-        if self.time>=self.use_limit:
-            self.physical={
-                'soft':40
-            }
-            self.img='assets/old_food.png'
-            self.img=pygame.image.load(self.img).convert_alpha()
-            self.img=pygame.transform.scale(self.img,(self.w,self.w))
 class Old_food:
     def __init__(self,pos):
         self.w=30
@@ -497,6 +508,7 @@ class Old_food:
         self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
         self.physical={
             'soft':40,
+            'color':30,
         }
         self.use_limit=60
         self.time=0
@@ -533,6 +545,9 @@ show_pie_info={
 show_graph_info={
     #sense
     'view':{'on':False,'script':'view range'},
+    'color':{'on':False,'script':'color sensitive'},
+    'color_bot':{'on':False,'script':'color lowest sense'},
+    'color_top':{'on':False,'script':'color highest sense'}, 
             
     'soft':{'on':False,'script':'soft sensitive'},
     'soft_bot':{'on':False,'script':'soft lowest sense'},

@@ -388,9 +388,9 @@ def depth(cha):
         cha.back=True
         cha.touch_dic['depth']=loot.copy()
 def feel_range(cha):
-    for dic in [cha.touch_dic]:
+    for dic in [cha.touch_dic,cha.vision_dic]:
         for key in dic['check_range']:
-            if key in ['soft']:#touch
+            if key in ['soft','color']:
                 space=max(round(100-cha.gen_stats_graph[key]*100),1)
                 range_list=[]
                 a=cha.gen_stats_graph[key+'_bot']
@@ -398,11 +398,13 @@ def feel_range(cha):
                     if i>cha.gen_stats_graph[key+'_top']: i=cha.gen_stats_graph[key+'_top']
                     range_list.append((a,i))
                     a=i
-                cha.touch_dic[key+'_list']=range_list.copy()
+                dic[key+'_list']=range_list.copy()
 def sense(msto,character,depth_var):
     cha=character
     for key in list(cha.touch_dic):
         if key not in ['check_range','depth']:cha.touch_dic[key]=[]
+    for key in list(cha.vision_dic):
+        if key not in ['check_range']:cha.vision_dic[key]=[]
     cha.vision=[]
     cha.touch=[]
     feel_range(cha)
@@ -423,7 +425,20 @@ def sense(msto,character,depth_var):
                         if j[0]<=cha.physical['soft']<=j[1]:
                             cha.touch_dic['soft'][pos][1].append('character')
             if i.rect.colliderect(cha.view_rect):
-                cha.vision.append(i)
+                for j in cha.vision_dic['color_list']:
+                    if j[0]<=i.physical['color']<=j[1]:
+                        cha.vision_dic['color'].append([i])
+                        pos=len(cha.vision_dic['color'])-1
+                        cha.vision_dic['color'][pos].append([])
+                        if j[0]<=msto.food_test.physical['color']<=j[1]:
+                            cha.vision_dic['color'][pos][1].append('food')
+                        if j[0]<=msto.old_food_test.physical['color']<=j[1]:
+                            cha.vision_dic['color'][pos][1].append('old_food')
+                        if j[0]<=msto.water_test.physical['color']<=j[1]:
+                            cha.vision_dic['color'][pos][1].append('water')
+                        if j[0]<=cha.physical['color']<=j[1]:
+                            cha.vision_dic['color'][pos][1].append('character')
+                
     if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth_var)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
         cha.touch_dic['depth'].append(depth_var)
     depth(cha)
@@ -535,10 +550,13 @@ def find_and_eat(msto,cha,dt):
                     else: 
                         if random.uniform(0,1)>0.7: continue
                     break
-    for i in cha.vision:
-        if isinstance(i,Food):
-            target=i.pos
-            break
+    for key in list(cha.vision_dic):
+        if key in ['color']:
+            for j in cha.vision_dic[key]:
+                if 'food' in j[1]:
+                    i=j[0]
+                    target=i.pos
+                    break
     if eat:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
@@ -622,39 +640,46 @@ def find_and_drink(msto,cha,dt):
                             cha.memory.append(pygame.Vector2(cha.pos))
                             cha.timer['memory'].append(0)
                         break
-    for i in cha.vision:
-        if isinstance(i,Water) and not cha.decided and not i.store<=0:
-            check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
-            direction=i.center-check
-            if abs(direction.x)<=cha.speed*dt:
-                cha.decided=True
-                cha.direction=pygame.Vector2(0,direction.y)
-            elif abs(direction.y)<=cha.speed*dt:
-                cha.decided=True
-                cha.direction=pygame.Vector2(direction.x,0)
-            else:
-                x=pygame.Vector2(cha.pos)
-                y=pygame.Vector2(cha.pos)
-                z=pygame.Vector2(cha.pos)
-                while True:
-                    if direction.x>0: x+=pygame.Vector2(1,0)*cha.speed*dt
-                    else: x-=pygame.Vector2(1,0)*cha.speed*dt
-                    if i.rect.colliderect(pygame.Rect(pygame.Rect(x.x,x.y,cha.w,cha.w))):
-                        cha.decided=True
-                        cha.direction=pygame.Vector2(direction.x,0)
+    for key in list(cha.vision_dic):
+        if key in ['color']:
+            for j in cha.vision_dic[key]:
+                if 'water' in j[1] and not cha.decided :
+                    i=j[0]
+                    if not isinstance(i,Water):
+                        if random.uniform(0,1)>0.7: continue
+                        else: break
+                    if isinstance(i,Water) and not i.store<=0:
+                        check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
+                        direction=i.center-check
+                        if abs(direction.x)<=cha.speed*dt:
+                            cha.decided=True
+                            cha.direction=pygame.Vector2(0,direction.y)
+                        elif abs(direction.y)<=cha.speed*dt:
+                            cha.decided=True
+                            cha.direction=pygame.Vector2(direction.x,0)
+                        else:
+                            x=pygame.Vector2(cha.pos)
+                            y=pygame.Vector2(cha.pos)
+                            z=pygame.Vector2(cha.pos)
+                            while True:
+                                if direction.x>0: x+=pygame.Vector2(1,0)*cha.speed*dt
+                                else: x-=pygame.Vector2(1,0)*cha.speed*dt
+                                if i.rect.colliderect(pygame.Rect(pygame.Rect(x.x,x.y,cha.w,cha.w))):
+                                    cha.decided=True
+                                    cha.direction=pygame.Vector2(direction.x,0)
+                                    break
+                                if direction.y>0: y+=pygame.Vector2(0,1)*cha.speed*dt
+                                else: y-=pygame.Vector2(0,1)*cha.speed*dt
+                                if i.rect.colliderect(pygame.Rect(pygame.Rect(y.x,y.y,cha.w,cha.w))):
+                                    cha.decided=True
+                                    cha.direction=pygame.Vector2(0,direction.y)
+                                    break
+                                z+=pygame.math.Vector2.normalize(direction)*cha.speed*dt
+                                if i.rect.colliderect(pygame.Rect(pygame.Rect(z.x,z.y,cha.w,cha.w))):
+                                    cha.decided=True
+                                    cha.direction=pygame.Vector2(direction)
+                                    break
                         break
-                    if direction.y>0: y+=pygame.Vector2(0,1)*cha.speed*dt
-                    else: y-=pygame.Vector2(0,1)*cha.speed*dt
-                    if i.rect.colliderect(pygame.Rect(pygame.Rect(y.x,y.y,cha.w,cha.w))):
-                        cha.decided=True
-                        cha.direction=pygame.Vector2(0,direction.y)
-                        break
-                    z+=pygame.math.Vector2.normalize(direction)*cha.speed*dt
-                    if i.rect.colliderect(pygame.Rect(pygame.Rect(z.x,z.y,cha.w,cha.w))):
-                        cha.decided=True
-                        cha.direction=pygame.Vector2(direction)
-                        break
-            break
     if drink:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
@@ -709,10 +734,14 @@ def birth(msto,cha,dt):
                             cha.timer['birth']=0
                             i.timer['birth']=0
                             break
-    for i in cha.vision:
-        if isinstance(i,Character):
-            target=i.pos
-            break
+    for key in list(cha.vision_dic):
+        if key in ['color']:
+            for j in cha.vision_dic[key]:
+                if 'character' in j[1]:
+                    i=j[0]
+                    target=i.pos
+                    break
+                    
     if birth:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
@@ -737,9 +766,9 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
-        if key in ['view','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+        if key in ['view','color','color_top','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
-        elif key in ['soft_bot','nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
+        elif key in ['color_bot','soft_bot','nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
         else:
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]+b.gen_stats_graph[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
@@ -759,6 +788,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.gen_stats_graph['persistence']=max(cha.gen_stats_graph['persistence'],0.5)
     cha.gen_stats_graph['view']=max(cha.gen_stats_graph['view'],cha.w)
     cha.gen_stats_graph['soft_top']=max(cha.gen_stats_graph['soft_top'],cha.gen_stats_graph['soft_bot'])
+    cha.gen_stats_graph['color_top']=max(cha.gen_stats_graph['color_top'],cha.gen_stats_graph['color_bot'])
     cha.gen_stats_graph['depth_feel']=min(cha.gen_stats_graph['depth_feel'],0.99)
     cha.gen_stats_graph['feel_hungry']=min(cha.gen_stats_graph['feel_full_food']-0.5,cha.gen_stats_graph['feel_hungry'])
     cha.gen_stats_graph['feel_thirsty']=min(cha.gen_stats_graph['feel_full_water']-0.5,cha.gen_stats_graph['feel_thirsty'])
