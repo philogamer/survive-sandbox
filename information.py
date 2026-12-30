@@ -15,7 +15,7 @@ class Mapstore:
     def __init__(self):
         #sense test
         self.food_test=Food(pygame.Vector2(0,0))
-        self.old_food_test=Food(pygame.Vector2(0,0))
+        self.old_food_test=Old_food(pygame.Vector2(0,0))
         self.water_test=Water(pygame.Vector2(0,0),0,0)
         
         self.stc=Store_for_chart()
