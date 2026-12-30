@@ -474,8 +474,8 @@ def curiousity_move(msto,cha,dt):
                             cha.timer['memory'].append(0)
                             break
     cha.gen_stats_graph['ratio_move_cost']=((cha.speed)/100)*1.5
-    if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
-    else: 
+    if cha.direction!=pygame.Vector2(0,0): 
+        cha.direction=pygame.math.Vector2.normalize(cha.direction) 
         cha.food-=dt*cha.gen_stats_graph['normal_food_cost']*cha.gen_stats_graph['ratio_move_cost']
         cha.water-=dt*cha.gen_stats_graph['normal_water_cost']*cha.gen_stats_graph['ratio_move_cost']
     cha.move(dt)
