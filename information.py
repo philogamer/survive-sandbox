@@ -124,6 +124,8 @@ class Info:
             'soft':0,
             'soft_bot':0,
             'soft_top':0, 
+            'depth_feel':0,
+            'depth_scare':0,
             
             #speed
             'run_speed':0,
@@ -177,6 +179,8 @@ class Info:
             'soft':[],
             'soft_bot':[],
             'soft_top':[], 
+            'depth_feel':[],
+            'depth_scare':[],
             
             #speed
             'run_speed':[],
@@ -271,11 +275,16 @@ class Character:
         
         self.gen_stats_graph={
             #sense
+            
+            #vision
             'view': 60,
             
+            #touch
             'soft':0.67,
             'soft_bot':1,
-            'soft_top':100, 
+            'soft_top':100,
+            'depth_feel':0.8,
+            'depth_scare':1/3,
             
             #speed
             'run_speed': 300,
@@ -332,6 +341,7 @@ class Character:
         self.touch=[]
         self.touch_dic={
             'soft':[],
+            'depth':[0],
         }
         
         #born
@@ -340,6 +350,7 @@ class Character:
         #mind
         self.search_time=0
         self.memory=[]
+        self.back=False
         
         #energy cost
         self.gen_stats_graph['normal_food_cost']=0
@@ -487,6 +498,8 @@ show_graph_info={
     'soft':{'on':False,'script':'soft sensitive'},
     'soft_bot':{'on':False,'script':'soft lowest sense'},
     'soft_top':{'on':False,'script':'soft highest sense'}, 
+    'depth_feel':{'on':False,'script':'depth sensitive'},
+    'depth_scare':{'on':False,'script':'scare of depth change'},
             
     #speed
     'run_speed':{'on':False,'script':'speed when see target'},

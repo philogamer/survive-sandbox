@@ -307,8 +307,8 @@ def born_food(msto,number):
 
 def life(msto,dt):
     for cha in msto.characters:
-        drowning=drown(msto,cha,dt)
-        sense(msto,cha)
+        drowning,depth=drown(msto,cha,dt)
+        sense(msto,cha,depth)
         cha.age+=dt
         cha.water-=cha.gen_stats_graph['normal_water_cost']*dt
         cha.food-=cha.gen_stats_graph['normal_food_cost']*dt
@@ -360,17 +360,32 @@ def injury(cha,dt):
                 cha.blood+=cha.gen_stats_graph['recovery']*dt
                 cha.food-=cha.gen_stats_graph['recovery']*dt
 def drown(msto,cha,dt):
+    max_water_depth=0
     for i in msto.waters:
         if i.rect.colliderect(cha.rect):
             center=cha.pos+pygame.Vector2(cha.w,cha.w)
             d=pygame.math.Vector2.magnitude((i.pos+i.deep_center)-center)
             ratio=d/math.sqrt(i.w**2+i.h**2)
             water_depth=i.store-ratio*i.store
+            max_water_depth=max(max_water_depth,water_depth)
             if water_depth>cha.gen_stats_graph['height']: cha.breath+=dt
             else: cha.breath-=1.5*dt
             cha.breath=max(0,cha.breath)
-            return cha.breath>cha.gen_stats_graph['breath_hold']
+    return cha.breath>cha.gen_stats_graph['breath_hold'],max_water_depth
 
+def depth(cha):
+    a=0
+    time=0
+    loot=[]
+    for i in cha.touch_dic['depth']:
+        if i>a:
+            time+=1
+            loot.append(i)
+        a=i
+    if time>=1/cha.gen_stats_graph['depth_scare']: 
+        cha.back=True
+        cha.touch_dic['depth']=loot.copy()
+    
 def soft(cha):
     space=max(round(100-cha.gen_stats_graph['soft']*100),1)
     range_list=[]
@@ -380,10 +395,10 @@ def soft(cha):
         range_list.append((a,i))
         a=i
     return range_list
-def sense(msto,character):
+def sense(msto,character,depth):
     cha=character
     for key in list(cha.touch_dic):
-        cha.touch_dic[key]=[]
+        if key not in ['depth']:cha.touch_dic[key]=[]
     cha.vision=[]
     cha.touch=[]
     soft_list=soft(cha)
@@ -396,6 +411,8 @@ def sense(msto,character):
                 cha.touch.append(i)
             if i.rect.colliderect(cha.view_rect):
                 cha.vision.append(i)
+    if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
+        cha.touch_dic['depth'].append(depth)
 def memory(character,dt):
     cha=character
     for i in cha.timer['memory']:
@@ -420,6 +437,9 @@ def curiousity(msto,character,dt):
         cha.direction=pygame.Vector2(0,0)
     
 def curiousity_move(msto,cha,dt):
+    if cha.back: 
+        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
         if cha.pos.x>=(1400-cha.w/2): b=0
@@ -467,6 +487,9 @@ def hungry(msto,character,dt):
 def find_and_eat(msto,cha,dt):
     eat=False
     target=pygame.Vector2(-10,-10)
+    if cha.back:  
+        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
         if cha.pos.x>=(1400-cha.w/2): b=0
@@ -533,6 +556,9 @@ def thirsty(msto,character,dt):
 def find_and_drink(msto,cha,dt):
     drink=False
     target=pygame.Vector2(-10,-10)
+    if cha.back:  
+        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         if cha.memory:
             nearest=cha.memory[len(cha.memory)-1]
@@ -625,6 +651,9 @@ def birth(msto,cha,dt):
     cha.timer['explore']=0
     target=pygame.Vector2(-10,-10)
     birth=False
+    if cha.back:  
+        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
         if cha.pos.x>=(1400-cha.w/2): b=0
@@ -682,7 +711,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
-        if key in ['view','soft','soft_top','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+        if key in ['view','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','memory_capacity','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in ['soft_bot','nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
