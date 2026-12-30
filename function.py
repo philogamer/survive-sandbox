@@ -462,12 +462,15 @@ def curiousity_move(msto,cha,dt):
         if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
-    for i in cha.touch:
-        if isinstance(i,Water):
-            if cha.pos not in cha.memory: 
-                cha.memory.append(pygame.Vector2(cha.pos))
-                cha.timer['memory'].append(0)
-                break
+    for key in list(cha.touch_dic):
+        if key in ['soft']:
+            for j in cha.touch_dic[key]:
+                if 'water' in j[1]:
+                    if isinstance(j[0],Water):
+                        if cha.pos not in cha.memory: 
+                            cha.memory.append(pygame.Vector2(cha.pos))
+                            cha.timer['memory'].append(0)
+                            break
     cha.gen_stats_graph['ratio_move_cost']=((cha.speed)/100)*1.5
     if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(cha.direction)
     else: 
@@ -605,6 +608,7 @@ def find_and_drink(msto,cha,dt):
             for j in cha.touch_dic[key]:
                 if 'water' in j[1]:
                     drink=True
+                    cha.decided=False
                     if not isinstance(j[0],Water):
                         if random.uniform(0,1)>0.7: continue
                         else: break
@@ -612,6 +616,9 @@ def find_and_drink(msto,cha,dt):
                         i=j[0]
                         cha.water+=dt*10
                         i.store-=dt*10
+                        if cha.pos not in cha.memory: 
+                            cha.memory.append(pygame.Vector2(cha.pos))
+                            cha.timer['memory'].append(0)
                         break
     for i in cha.vision:
         if isinstance(i,Water) and not cha.decided and not i.store<=0:
