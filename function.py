@@ -515,16 +515,20 @@ def find_and_eat(msto,cha,dt):
         if key in ['soft']:
             for j in cha.touch_dic[key]:
                 if 'food' in j[1]:
+                    if 'old_food' in j[1]:
+                        if random.uniform(0,1)>0.5: continue
                     eat=True
                     if isinstance(j[0],Food):
                         i=j[0]
                         cha.food+=1
                         msto.foods.remove(i)
-                    if isinstance(j[0],Old_food):
+                    elif isinstance(j[0],Old_food):
                         i=j[0]
                         cha.food+=0.5
                         cha.blood-=random.uniform(0.01,0.02)
                         msto.old_foods.remove(i)
+                    else: 
+                        if random.uniform(0,1)>0.7: continue
                     break
     for i in cha.vision:
         if isinstance(i,Food):
@@ -601,6 +605,9 @@ def find_and_drink(msto,cha,dt):
             for j in cha.touch_dic[key]:
                 if 'water' in j[1]:
                     drink=True
+                    if not isinstance(j[0],Water):
+                        if random.uniform(0,1)>0.7: continue
+                        else: break
                     if isinstance(j[0],Water) and j[0].store>=dt*10:
                         i=j[0]
                         cha.water+=dt*10
@@ -677,7 +684,8 @@ def birth(msto,cha,dt):
                 if 'character' in j[1]:
                     if not isinstance(j[0],Character):
                         birth=True
-                        break
+                        if random.uniform(0,1)>0.7: continue
+                        else: break
                     if isinstance(j[0],Character):
                         i=j[0]
                         if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
