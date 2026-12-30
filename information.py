@@ -107,6 +107,7 @@ class Pie:
                 'focus_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'concentration'},
                 'soft_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'touch:softness'},
                 'depth_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'touch:depth'},
+                'color_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'vision:color'},
             },
             'age_structure':{
                 'young':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'young'},
@@ -277,6 +278,7 @@ class Character:
             'focus_cost':0,
             'soft_cost':0,
             'depth_cost':0,
+            'color_cost':0,
         }
         self.pie_gen_stats={  
             #not really gen
@@ -417,8 +419,9 @@ class Character:
                 +0.2*(dic['breath_hold']/3)**1.5/ratio**0.5
                 +0.3*dic['focus']**2/ratio
                 +3.5*dic['soft']**2/ratio*((dic['soft_top']-dic['soft_bot'])/99)
-                +1.5*dic['depth_feel']**2/ratio)/ratio*0.0018
-        divide=base*ratio/0.0018
+                +1.5*dic['depth_feel']**2/ratio
+                +1.5*dic['color']**2/ratio*((dic['color_top']-dic['color_bot'])/99))/ratio*0.00155
+        divide=base*ratio/0.00155
         dic['normal_food_cost']=base*2
         dic['normal_water_cost']=base
         
@@ -431,6 +434,7 @@ class Character:
         pie_dic['focus_cost']=0.3*dic['focus']**2/ratio/divide
         pie_dic['soft_cost']=3.5*dic['soft']**2/ratio*((dic['soft_top']-dic['soft_bot'])/99)/divide
         pie_dic['depth_cost']=1.5*dic['depth_feel']**2/ratio/divide
+        pie_dic['color_cost']=1.5*dic['color']**2/ratio*((dic['color_top']-dic['color_bot'])/99)/divide
         
         dic['careful']=dic['focus']/(dic['focus']+dic['height']/15)
         
