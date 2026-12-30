@@ -408,8 +408,16 @@ def sense(msto,character,depth_var):
             if i.rect.colliderect(cha.rect):
                 for j in soft_list:
                     if j[0]<=i.physical['soft']<=j[1]:
-                        cha.touch_dic['soft'].append(j)
-                cha.touch.append(i)
+                        cha.touch_dic['soft'].append([i])
+                        pos=len(cha.touch_dic['soft'])-1
+                        cha.touch_dic['soft'][pos].append([])
+                        if j[0]<=msto.food_test.physical['soft']<=j[1]:
+                            cha.touch_dic['soft'][pos][1].append('food')
+                        if j[0]<=msto.water_test.physical['soft']<=j[1]:
+                            cha.touch_dic['soft'][pos][1].append('water')
+                        if j[0]<=cha.physical['soft']<=j[1]:
+                            cha.touch_dic['soft'][pos][1].append('character')
+                        cha.touch.append(i)
             if i.rect.colliderect(cha.view_rect):
                 cha.vision.append(i)
     if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth_var)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
@@ -502,19 +510,16 @@ def find_and_eat(msto,cha,dt):
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
     for key in list(cha.touch_dic):
-        a=Food(pygame.Vector2(10,10))
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if j[0]<=a.physical['soft']<=j[1]:
+                if 'food' in j[1]:
                     eat=True
+                    if isinstance(j[0],Food):
+                        i=j[0]
+                        cha.food+=1
+                        if i in msto.foods: msto.foods.remove(i)
+                        else: msto.old_foods.remove(i)
                     break
-    for i in cha.touch:
-        if isinstance(i,Food):
-            eat=True
-            cha.food+=1
-            if i in msto.foods: msto.foods.remove(i)
-            else: msto.old_foods.remove(i)
-            break
     for i in cha.vision:
         if isinstance(i,Food):
             target=i.pos
@@ -586,21 +591,15 @@ def find_and_drink(msto,cha,dt):
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
     for key in list(cha.touch_dic):
-        a=Water(pygame.Vector2(0,0),50,50)
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if j[0]<=a.physical['soft']<=j[1]:
-                    cha.decided=False
+                if 'water' in j[1]:
                     drink=True
-                    if cha.pos not in cha.memory: 
-                        cha.memory.append(pygame.Vector2(cha.pos))
-                        cha.timer['memory'].append(0)
-                    break
-    for i in cha.touch:
-        if isinstance(i,Water) and i.store>=dt*10:
-            cha.water+=dt*10
-            i.store-=dt*10
-            break
+                    if isinstance(j[0],Water) and j[0].store>=dt*10:
+                        i=j[0]
+                        cha.water+=dt*10
+                        i.store-=dt*10
+                        break
     for i in cha.vision:
         if isinstance(i,Water) and not cha.decided and not i.store<=0:
             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
@@ -669,23 +668,24 @@ def birth(msto,cha,dt):
     for key in list(cha.touch_dic):
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if j[0]<=cha.physical['soft']<=j[1]:
-                    birth=True
-                    break
-    for i in cha.touch:
-        if isinstance(i,Character):
-            if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
-                if i.rect.colliderect(cha.rect):
-                    baby=Character(0,(i.pos+cha.pos)*0.5)
-                    gen_diversity(baby,cha,i)
-                    msto.characters.append(baby)
-                    cha.food-=cha.gen_stats_graph['birth_cost']
-                    cha.water-=cha.gen_stats_graph['birth_cost']
-                    i.food-=i.gen_stats_graph['birth_cost']
-                    i.water-=i.gen_stats_graph['birth_cost']
-                    cha.timer['birth']=0
-                    i.timer['birth']=0
-                    break
+                if 'character' in j[1]:
+                    if not isinstance(j[0],Character):
+                        birth=True
+                        break
+                    if isinstance(j[0],Character):
+                        i=j[0]
+                        if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
+                            birth=True
+                            baby=Character(0,(i.pos+cha.pos)*0.5)
+                            gen_diversity(baby,cha,i)
+                            msto.characters.append(baby)
+                            cha.food-=cha.gen_stats_graph['birth_cost']
+                            cha.water-=cha.gen_stats_graph['birth_cost']
+                            i.food-=i.gen_stats_graph['birth_cost']
+                            i.water-=i.gen_stats_graph['birth_cost']
+                            cha.timer['birth']=0
+                            i.timer['birth']=0
+                            break
     for i in cha.vision:
         if isinstance(i,Character):
             target=i.pos

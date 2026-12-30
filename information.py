@@ -13,6 +13,10 @@ class Constore:
         self.new=True        
 class Mapstore:
     def __init__(self):
+        #sense test
+        self.food_test=Food(pygame.Vector2(0,0))
+        self.water_test=Water(pygame.Vector2(0,0),0,0)
+        
         self.stc=Store_for_chart()
         #chart
         self.pie=Pie()
@@ -344,7 +348,7 @@ class Character:
         self.vision=[]
         self.touch=[]
         self.touch_dic={
-            'soft':[],
+            'soft':[],#example [[class_child,['water','food','character'#guess type depend on soft]]]
             'depth':[0],
         }
         
