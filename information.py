@@ -347,9 +347,12 @@ class Character:
         
         #sense
         self.vision=[]
-        self.touch=[]
         self.touch_dic={
+            'check_range':['soft'],
+            
             'soft':[],#example [[class_child,['water','food','character'#guess type depend on soft]]]
+            'soft_list':[],#store range know
+            
             'depth':[0],
         }
         

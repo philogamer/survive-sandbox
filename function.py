@@ -387,26 +387,29 @@ def depth(cha):
     if time>=1/cha.gen_stats_graph['depth_scare']: 
         cha.back=True
         cha.touch_dic['depth']=loot.copy()
-def soft(cha):
-    space=max(round(100-cha.gen_stats_graph['soft']*100),1)
-    range_list=[]
-    a=cha.gen_stats_graph['soft_bot']
-    for i in range(round(cha.gen_stats_graph['soft_bot'])+space,round(cha.gen_stats_graph['soft_top'])+space,space):
-        if i>cha.gen_stats_graph['soft_top']: i=cha.gen_stats_graph['soft_top']
-        range_list.append((a,i))
-        a=i
-    return range_list
+def feel_range(cha):
+    for dic in [cha.touch_dic]:
+        for key in dic['check_range']:
+            if key in ['soft']:#touch
+                space=max(round(100-cha.gen_stats_graph[key]*100),1)
+                range_list=[]
+                a=cha.gen_stats_graph[key+'_bot']
+                for i in range(round(cha.gen_stats_graph[key+'_bot'])+space,round(cha.gen_stats_graph[key+'_top'])+space,space):
+                    if i>cha.gen_stats_graph[key+'_top']: i=cha.gen_stats_graph[key+'_top']
+                    range_list.append((a,i))
+                    a=i
+                cha.touch_dic[key+'_list']=range_list.copy()
 def sense(msto,character,depth_var):
     cha=character
     for key in list(cha.touch_dic):
-        if key not in ['depth']:cha.touch_dic[key]=[]
+        if key not in ['check_range','depth']:cha.touch_dic[key]=[]
     cha.vision=[]
     cha.touch=[]
-    soft_list=soft(cha)
+    feel_range(cha)
     for i in msto.waters+msto.foods+msto.characters+msto.old_foods:
         if i!=cha:
             if i.rect.colliderect(cha.rect):
-                for j in soft_list:
+                for j in cha.touch_dic['soft_list']:
                     if j[0]<=i.physical['soft']<=j[1]:
                         cha.touch_dic['soft'].append([i])
                         pos=len(cha.touch_dic['soft'])-1
@@ -419,7 +422,6 @@ def sense(msto,character,depth_var):
                             cha.touch_dic['soft'][pos][1].append('water')
                         if j[0]<=cha.physical['soft']<=j[1]:
                             cha.touch_dic['soft'][pos][1].append('character')
-                        cha.touch.append(i)
             if i.rect.colliderect(cha.view_rect):
                 cha.vision.append(i)
     if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth_var)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
