@@ -516,7 +516,7 @@ def find_and_eat(msto,cha,dt):
             for j in cha.touch_dic[key]:
                 if 'food' in j[1]:
                     if 'old_food' in j[1]:
-                        if random.uniform(0,1)>0.5: continue
+                        if random.uniform(0,1)<(cha.food/cha.gen_stats_graph['feel_hungry']): continue
                     eat=True
                     if isinstance(j[0],Food):
                         i=j[0]
