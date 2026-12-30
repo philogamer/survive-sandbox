@@ -40,7 +40,7 @@ def draw(msto):
     screen.fill(msto.screen_color)
     for i in msto.waters:
         i.draw(msto.screen_color)
-    for i in msto.foods:
+    for i in msto.foods+msto.old_foods:
         i.draw()
     for i in msto.characters:
         i.draw()
@@ -403,7 +403,7 @@ def sense(msto,character,depth_var):
     cha.vision=[]
     cha.touch=[]
     soft_list=soft(cha)
-    for i in msto.waters+msto.foods+msto.characters:
+    for i in msto.waters+msto.foods+msto.characters+msto.old_foods:
         if i!=cha:
             if i.rect.colliderect(cha.rect):
                 for j in soft_list:
@@ -512,7 +512,8 @@ def find_and_eat(msto,cha,dt):
         if isinstance(i,Food):
             eat=True
             cha.food+=1
-            msto.foods.remove(i)
+            if i in msto.foods: msto.foods.remove(i)
+            else: msto.old_foods.remove(i)
             break
     for i in cha.vision:
         if isinstance(i,Food):
@@ -754,6 +755,11 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.view_rect=pygame.Rect(cha.pos.x+cha.w/2-cha.gen_stats_graph['view']/2,cha.pos.y+cha.w/2-cha.gen_stats_graph['view']/2,cha.gen_stats_graph['view'],cha.gen_stats_graph['view'])
 
 def environment(msto,dt):
+    for i in msto.foods:
+        i.old(dt)
+        if i.time>=i.use_limit:
+            msto.foods.remove(i)
+            msto.old_foods.append(i)
     water_routine(msto,dt)
     refill_water(msto,dt)
 def refill_water(msto,dt):

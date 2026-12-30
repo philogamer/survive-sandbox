@@ -24,6 +24,8 @@ class Mapstore:
         self.characters=[]
         self.waters=[]
         self.foods=[]
+        self.old_foods=[]
+        
         self.routine=5
         self.setting_button=None
         self.choose_buttons=[]
@@ -464,10 +466,19 @@ class Food:
         self.physical={
             'soft':25,
         }
+        self.use_limit=60
+        self.time=0
     def draw(self):
         screen.blit(self.img,self.pos)
-        
-        
+    def old(self,dt):
+        self.time+=dt
+        if self.time>=self.use_limit:
+            self.physical={
+                'soft':40
+            }
+            self.img='assets/old_food.png'
+            self.img=pygame.image.load(self.img).convert_alpha()
+            self.img=pygame.transform.scale(self.img,(self.w,self.w))
 class Button:
     def __init__(self,pos):
         self.pos=pos
