@@ -413,6 +413,8 @@ def sense(msto,character,depth_var):
                         cha.touch_dic['soft'][pos].append([])
                         if j[0]<=msto.food_test.physical['soft']<=j[1]:
                             cha.touch_dic['soft'][pos][1].append('food')
+                        if j[0]<=msto.old_food_test.physical['soft']<=j[1]:
+                            cha.touch_dic['soft'][pos][1].append('old_food')
                         if j[0]<=msto.water_test.physical['soft']<=j[1]:
                             cha.touch_dic['soft'][pos][1].append('water')
                         if j[0]<=cha.physical['soft']<=j[1]:
@@ -517,8 +519,12 @@ def find_and_eat(msto,cha,dt):
                     if isinstance(j[0],Food):
                         i=j[0]
                         cha.food+=1
-                        if i in msto.foods: msto.foods.remove(i)
-                        else: msto.old_foods.remove(i)
+                        msto.foods.remove(i)
+                    if isinstance(j[0],Old_food):
+                        i=j[0]
+                        cha.food+=0.5
+                        cha.blood-=random.uniform(0.01,0.02)
+                        msto.old_foods.remove(i)
                     break
     for i in cha.vision:
         if isinstance(i,Food):
@@ -759,7 +765,7 @@ def environment(msto,dt):
         i.old(dt)
         if i.time>=i.use_limit:
             msto.foods.remove(i)
-            msto.old_foods.append(i)
+            msto.old_foods.append(Old_food(i.pos))
     water_routine(msto,dt)
     refill_water(msto,dt)
 def refill_water(msto,dt):

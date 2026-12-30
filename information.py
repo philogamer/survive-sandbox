@@ -15,6 +15,7 @@ class Mapstore:
     def __init__(self):
         #sense test
         self.food_test=Food(pygame.Vector2(0,0))
+        self.old_food_test=Food(pygame.Vector2(0,0))
         self.water_test=Water(pygame.Vector2(0,0),0,0)
         
         self.stc=Store_for_chart()
@@ -483,6 +484,22 @@ class Food:
             self.img='assets/old_food.png'
             self.img=pygame.image.load(self.img).convert_alpha()
             self.img=pygame.transform.scale(self.img,(self.w,self.w))
+class Old_food:
+    def __init__(self,pos):
+        self.w=30
+        self.img='assets/old_food.png'
+        self.img=pygame.image.load(self.img).convert_alpha()
+        self.img=pygame.transform.scale(self.img,(self.w,self.w))
+        self.pos=pos
+        self.rect=pygame.Rect(self.pos.x,self.pos.y,self.w,self.w)
+        self.physical={
+            'soft':40,
+        }
+        self.use_limit=60
+        self.time=0
+    def draw(self):
+        screen.blit(self.img,self.pos)
+    
 class Button:
     def __init__(self,pos):
         self.pos=pos
