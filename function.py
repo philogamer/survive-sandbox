@@ -363,7 +363,7 @@ def drown(msto,cha,dt):
     max_water_depth=0
     for i in msto.waters:
         if i.rect.colliderect(cha.rect):
-            center=cha.pos+pygame.Vector2(cha.w,cha.w)
+            center=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
             d=pygame.math.Vector2.magnitude((i.pos+i.deep_center)-center)
             ratio=d/math.sqrt(i.w**2+i.h**2)
             water_depth=i.store-ratio*i.store
@@ -374,18 +374,19 @@ def drown(msto,cha,dt):
     return cha.breath>cha.gen_stats_graph['breath_hold'],max_water_depth
 
 def depth(cha):
-    a=0
+    a=-1
     time=0
     loot=[]
+    if len(cha.touch_dic['depth'])>1/cha.gen_stats_graph['depth_scare']+2:
+        cha.touch_dic['depth'].pop(0)
     for i in cha.touch_dic['depth']:
-        if i>a:
+        if i>a and a>=0:
             time+=1
             loot.append(i)
         a=i
     if time>=1/cha.gen_stats_graph['depth_scare']: 
         cha.back=True
         cha.touch_dic['depth']=loot.copy()
-    
 def soft(cha):
     space=max(round(100-cha.gen_stats_graph['soft']*100),1)
     range_list=[]
@@ -395,7 +396,7 @@ def soft(cha):
         range_list.append((a,i))
         a=i
     return range_list
-def sense(msto,character,depth):
+def sense(msto,character,depth_var):
     cha=character
     for key in list(cha.touch_dic):
         if key not in ['depth']:cha.touch_dic[key]=[]
@@ -411,8 +412,9 @@ def sense(msto,character,depth):
                 cha.touch.append(i)
             if i.rect.colliderect(cha.view_rect):
                 cha.vision.append(i)
-    if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
-        cha.touch_dic['depth'].append(depth)
+    if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth_var)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
+        cha.touch_dic['depth'].append(depth_var)
+    depth(cha)
 def memory(character,dt):
     cha=character
     for i in cha.timer['memory']:
@@ -438,7 +440,7 @@ def curiousity(msto,character,dt):
     
 def curiousity_move(msto,cha,dt):
     if cha.back: 
-        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.direction=pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
         cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
@@ -488,7 +490,7 @@ def find_and_eat(msto,cha,dt):
     eat=False
     target=pygame.Vector2(-10,-10)
     if cha.back:  
-        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.direction=pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
         cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
@@ -557,7 +559,7 @@ def find_and_drink(msto,cha,dt):
     drink=False
     target=pygame.Vector2(-10,-10)
     if cha.back:  
-        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.direction=pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
         cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         if cha.memory:
@@ -652,7 +654,7 @@ def birth(msto,cha,dt):
     target=pygame.Vector2(-10,-10)
     birth=False
     if cha.back:  
-        pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
+        cha.direction=pygame.math.Vector2.rotate(cha.direction,random.randint(90,270))
         cha.back=False
     if cha.pos.x>=(1400-cha.w/2) or cha.pos.x<=(0+cha.w/2) or cha.pos.y<=(0+cha.w/2) or cha.pos.y>=(700-cha.w/2) or cha.direction==pygame.Vector2(0,0) or cha.search_time>=cha.gen_stats_graph['persistence']:
         a,b,c,d=-1,1,-1,1
@@ -733,6 +735,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.gen_stats_graph['persistence']=max(cha.gen_stats_graph['persistence'],0.5)
     cha.gen_stats_graph['view']=max(cha.gen_stats_graph['view'],cha.w)
     cha.gen_stats_graph['soft_top']=max(cha.gen_stats_graph['soft_top'],cha.gen_stats_graph['soft_bot'])
+    cha.gen_stats_graph['depth_feel']=min(cha.gen_stats_graph['depth_feel'],0.99)
     cha.gen_stats_graph['feel_hungry']=min(cha.gen_stats_graph['feel_full_food']-0.5,cha.gen_stats_graph['feel_hungry'])
     cha.gen_stats_graph['feel_thirsty']=min(cha.gen_stats_graph['feel_full_water']-0.5,cha.gen_stats_graph['feel_thirsty'])
     cha.gen_stats_graph['bad_hungry']=min(cha.gen_stats_graph['bad_hungry'],cha.gen_stats_graph['feel_hungry'])

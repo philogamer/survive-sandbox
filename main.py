@@ -27,8 +27,8 @@ while running:
             a=0
             for i in msto.graph_buttons:
                 i.pos.y+=10*event.y
-                if i.pos.y<-620+a*40:
-                    i.pos.y=-620+a*40
+                if i.pos.y<-700+a*40:
+                    i.pos.y=-700+a*40
                 if i.pos.y>10+a*40:
                     i.pos.y=10+a*40
                 a+=1
