@@ -348,15 +348,23 @@ def check_state(cha):
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
 
+def consider_go(cha,dt):
+    angle_choices=list(range(90,271))
+    a=pygame.Vector2(cha.direction)
+    center=pygame.Vector2(cha.pos.x-cha.w/2,cha.pos.y-cha.w/2)
+    for i in cha.danger_memory:
+        if pygame.math.Vector2.magnitude(center-i)<=cha.speed*cha.direction*dt:
+            if round(cha.direction.angle_to(i-center)) in [-1,0,1]:
+                angle=random.choice(angle_choices)
+                a=pygame.math.Vector2.rotate(cha.direction,angle)
+                angle_choices.remove(angle)
+    cha.direction=pygame.Vector2(a)
 def injury(cha,dt):
     cha.blood=min(1,cha.blood)
     if cha.direction!=pygame.Vector2(0,0):
         risk=0.008*(cha.speed/100)**2*(1-cha.gen_stats_graph['careful'])
         if random.uniform(0,1)<risk:
             cha.blood-=random.uniform(0.1,0.2)
-            if cha.pos not in cha.danger_memory: 
-                cha.danger_memory.append(pygame.Vector2(cha.pos))
-                cha.timer['danger_memory'].append(0)
     if cha.blood<1:
         cha.blood-=cha.speed/100*0.03*dt
         if cha.food>cha.gen_stats_graph['recovery']*dt:
@@ -371,11 +379,14 @@ def drown(msto,cha,dt):
             ratio=d/math.sqrt(i.w**2+i.h**2)
             water_depth=i.store-ratio*i.store
             max_water_depth=max(max_water_depth,water_depth)
-            if water_depth>cha.gen_stats_graph['height']: cha.breath+=dt
+            if water_depth>cha.gen_stats_graph['height']: 
+                cha.breath+=dt
+                if cha.pos not in cha.danger_memory: 
+                    cha.danger_memory.append(pygame.Vector2(cha.pos.x-cha.w/2,cha.pos.y-cha.w/2))
+                    cha.timer['danger_memory'].append(0)
             else: cha.breath-=1.5*dt
             cha.breath=max(0,cha.breath)
     return cha.breath>cha.gen_stats_graph['breath_hold'],max_water_depth
-
 def depth(cha):
     a=-1
     time=0
