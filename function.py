@@ -360,11 +360,12 @@ def consider_go(msto,cha):
         if cha.rect.colliderect(i):
             angle=random.choice(angle_choices)
             cha.direction=pygame.math.Vector2.rotate(cha.direction,angle)
-            if cha.target in (msto.characters+msto.foods+msto.old_foods+msto.waters):
-                cha.cannot_target.append(cha.target)
+            if cha.target:
+                if cha.target[0] in (msto.characters+msto.foods+msto.old_foods+msto.waters):
+                    cha.cannot_target.append(cha.target[0])
             break
     for i in cha.cannot_target:
-        if i not in (msto.characters+msto.foods+msto.old_foods+msto.waters):
+        if i[0] not in (msto.characters+msto.foods+msto.old_foods+msto.waters):
             cha.cannot_target.remove(i)
 def injury(cha,dt):
     cha.blood=min(1,cha.blood)
@@ -592,7 +593,7 @@ def find_and_eat(msto,cha,dt):
                     i=j[0]
                     if i not in cha.cannot_target:
                         target=i.pos 
-                        cha.target=i
+                        cha.target=j
                         break
     if eat:
         cha.direction=pygame.Vector2(0,0)
@@ -687,11 +688,11 @@ def find_and_drink(msto,cha,dt):
                         else: 
                             if i not in cha.cannot_target:
                                 target=i.pos 
-                                cha.target=i
+                                cha.target=j
                                 break
                     if isinstance(i,Water) and not i.store<=0:
                         if i not in cha.cannot_target:
-                            cha.target=i
+                            cha.target=j
                             check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
                             direction=i.center-check
                             if abs(direction.x)<=cha.speed*dt:
@@ -784,7 +785,7 @@ def birth(msto,cha,dt):
                     i=j[0]
                     if i not in cha.cannot_target:
                         target=i.pos 
-                        cha.target=i
+                        cha.target=j
                         break
                     
     if birth:

@@ -381,7 +381,7 @@ class Character:
             'depth':[0],
         }
         #in-game change
-        self.target=None
+        self.target=[]
         self.cannot_target=[]
         
         #born
