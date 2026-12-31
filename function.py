@@ -382,13 +382,17 @@ def drown(msto,cha,dt):
             ratio=d/math.sqrt(i.w**2+i.h**2)
             water_depth=i.store-ratio*i.store
             max_water_depth=max(max_water_depth,water_depth)
-            if water_depth>cha.gen_stats_graph['height']: 
-                cha.breath+=dt
+            if water_depth>cha.gen_stats_graph['height']:
                 if cha.pos not in cha.danger_memory: 
                     rect=cha.view_rect.copy()
                     cha.wait_danger_memory.append(rect)
-            else: cha.breath-=1.5*dt
-            cha.breath=max(0,cha.breath)
+    if max_water_depth>cha.gen_stats_graph['height']: 
+        cha.breath+=dt
+        if cha.pos not in cha.danger_memory: 
+            rect=cha.view_rect.copy()
+            cha.wait_danger_memory.append(rect)
+    else: cha.breath-=1.5*dt
+    cha.breath=max(0,cha.breath)
     return cha.breath>cha.gen_stats_graph['breath_hold'],max_water_depth
 def depth(cha):
     a=-1
