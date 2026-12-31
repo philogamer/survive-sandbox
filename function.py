@@ -351,17 +351,16 @@ def check_state(cha):
 
 def consider_go(cha):
     for i in cha.wait_danger_memory:
-        if not cha.view_rect.colliderect(i):
+        if not cha.rect.colliderect(i):
             cha.wait_danger_memory.remove(i)
             cha.danger_memory.append(i)
             cha.timer['danger_memory'].append(0)
     angle_choices=list(range(90,271))
     for i in cha.danger_memory:
-        if cha.view_rect.colliderect(i):
+        if cha.rect.colliderect(i):
             angle=random.choice(angle_choices)
             cha.direction=pygame.math.Vector2.rotate(cha.direction,angle)
             break
-    cha.direction=pygame.Vector2(a)
 def injury(cha,dt):
     cha.blood=min(1,cha.blood)
     if cha.direction!=pygame.Vector2(0,0):
@@ -384,7 +383,7 @@ def drown(msto,cha,dt):
             max_water_depth=max(max_water_depth,water_depth)
             if water_depth>cha.gen_stats_graph['height']:
                 if cha.pos not in cha.danger_memory: 
-                    rect=cha.view_rect.copy()
+                    rect=cha.rect.copy()
                     cha.wait_danger_memory.append(rect)
     if max_water_depth>cha.gen_stats_graph['height']: 
         cha.breath+=dt
