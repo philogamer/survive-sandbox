@@ -354,6 +354,9 @@ def injury(cha,dt):
         risk=0.008*(cha.speed/100)**2*(1-cha.gen_stats_graph['careful'])
         if random.uniform(0,1)<risk:
             cha.blood-=random.uniform(0.1,0.2)
+            if cha.pos not in cha.danger_memory: 
+                cha.danger_memory.append(pygame.Vector2(cha.pos))
+                cha.timer['danger_memory'].append(0)
     if cha.blood<1:
         cha.blood-=cha.speed/100*0.03*dt
         if cha.food>cha.gen_stats_graph['recovery']*dt:
@@ -454,6 +457,16 @@ def memory(character,dt):
     if len(cha.memory)>round(cha.gen_stats_graph['memory_capacity']):
         cha.memory.pop(0)
         cha.timer['memory'].pop(0)
+    for i in cha.timer['danger_memory']:
+        num=cha.timer['danger_memory'].index(i)
+        i+=dt
+        cha.timer['danger_memory'][num]=i
+        if i>=cha.gen_stats_graph['memory_long']:
+            cha.danger_memory.pop(num)
+            cha.timer['danger_memory'].remove(i)
+    if len(cha.danger_memory)>round(cha.gen_stats_graph['danger_memory_capacity']):
+        cha.danger_memory.pop(0)
+        cha.timer['danger_memory'].pop(0)
     
 def curiousity(msto,character,dt):
     cha=character

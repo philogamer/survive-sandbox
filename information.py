@@ -157,6 +157,8 @@ class Info:
             'persistence':0,
             'memory_capacity':0,
             'memory_long':0,  
+            'danger_memory_capacity':0,
+            'danger_memory_long':0,
             'think_range':0,
             'curious_start':0,
             'curious_long':0,        
@@ -215,6 +217,8 @@ class Info:
             'persistence':[],
             'memory_capacity':[],
             'memory_long':[],
+            'danger_memory_capacity':[],
+            'danger_memory_long':[],
             'think_range':[],
             'curious_start':[],
             'curious_long':[],         
@@ -325,6 +329,8 @@ class Character:
             'persistence':5,
             'memory_capacity':6,
             'memory_long':120,
+            'danger_memory_capacity':6,
+            'danger_memory_long':120,
             'think_range':3,
             'curious_start':0.5,
             'curious_long':3,
@@ -353,6 +359,7 @@ class Character:
         self.timer={
             'birth':0,
             'memory':[],
+            'danger_memory':[],
             'nothing_to_do':0,
             'explore':0,
         }
@@ -380,6 +387,7 @@ class Character:
         #mind
         self.search_time=0
         self.memory=[]
+        self.danger_memory=[]
         self.back=False
         
         #energy cost
@@ -577,6 +585,8 @@ show_graph_info={
     'persistence':{'on':False,'script':'persistence in moving'},    
     'memory_capacity':{'on':False,'script':'memory capacity'},
     'memory_long':{'on':False,'script':'remember period'},
+    'danger_memory_capacity':{'on':False,'script':'risk memory capacity'},
+    'danger_memory_long':{'on':False,'script':'risk remember period'},
     'think_range':{'on':False,'script':'processable information'},
     'curious_start':{'on':False,'script':'curious threshold'},
     'curious_long':{'on':False,'script':'duration of curiousity'},
