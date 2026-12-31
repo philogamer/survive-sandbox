@@ -421,7 +421,7 @@ class Character:
         pie_dic=self.pie_stats
         base=((dic['view']**2)/(60**2)/ratio
                 +(dic['normal_speed']+dic['run_speed'])/1600
-                +round(dic['memory_capacity'])*dic['memory_long']/1200
+                +(round(dic['memory_capacity'])*dic['memory_long']+round(dic['danger_memory_capacity'])*dic['danger_memory_long'])/2400
                 +round(dic['think_range'])*0.05
                 +0.4*(dic['height']/15)**2/ratio
                 +0.2*(dic['breath_hold']/3)**1.5/ratio**0.5
@@ -435,7 +435,7 @@ class Character:
         
         pie_dic['view_cost']=(dic['view']**2)/(60**2)/ratio/divide
         pie_dic['speed_cost']=(dic['normal_speed']+dic['run_speed'])/1600/divide
-        pie_dic['memory_cost']=round(dic['memory_capacity'])*dic['memory_long']/1200/divide
+        pie_dic['memory_cost']=(round(dic['memory_capacity'])*dic['memory_long']+round(dic['danger_memory_capacity'])*dic['danger_memory_long'])/2400/divide
         pie_dic['think_cost']=round(dic['think_range'])*0.05/divide
         pie_dic['height_cost']=0.4*(dic['height']/15)**2/ratio/divide
         pie_dic['breath_cost']=0.2*(dic['breath_hold']/3)**1.5/ratio**0.5/divide

@@ -461,7 +461,7 @@ def memory(character,dt):
         num=cha.timer['danger_memory'].index(i)
         i+=dt
         cha.timer['danger_memory'][num]=i
-        if i>=cha.gen_stats_graph['memory_long']:
+        if i>=cha.gen_stats_graph['danger_memory_long']:
             cha.danger_memory.pop(num)
             cha.timer['danger_memory'].remove(i)
     if len(cha.danger_memory)>round(cha.gen_stats_graph['danger_memory_capacity']):
