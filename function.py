@@ -319,6 +319,7 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='hungry': hungry(msto,cha,dt)
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
+        consider_go(cha)
         injury(cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning or cha.blood<=0:
             msto.stc.store['dead_sum']+=1
@@ -348,15 +349,18 @@ def check_state(cha):
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
 
-def consider_go(cha,dt):
+def consider_go(cha):
+    for i in cha.wait_danger_memory:
+        if not cha.view_rect.colliderect(i):
+            cha.wait_danger_memory.remove(i)
+            cha.danger_memory.append(i)
+            cha.timer['danger_memory'].append(0)
     angle_choices=list(range(90,271))
-    a=pygame.Vector2(cha.direction)
-    center=pygame.Vector2(cha.pos.x-cha.w/2,cha.pos.y-cha.w/2)
     for i in cha.danger_memory:
         if cha.view_rect.colliderect(i):
             angle=random.choice(angle_choices)
-            a=pygame.math.Vector2.rotate(cha.direction,angle)
-            angle_choices.remove(angle)
+            cha.direction=pygame.math.Vector2.rotate(cha.direction,angle)
+            break
     cha.direction=pygame.Vector2(a)
 def injury(cha,dt):
     cha.blood=min(1,cha.blood)
@@ -382,8 +386,7 @@ def drown(msto,cha,dt):
                 cha.breath+=dt
                 if cha.pos not in cha.danger_memory: 
                     rect=cha.view_rect.copy()
-                    cha.danger_memory.append(rect)
-                    cha.timer['danger_memory'].append(0)
+                    cha.wait_danger_memory.append(rect)
             else: cha.breath-=1.5*dt
             cha.breath=max(0,cha.breath)
     return cha.breath>cha.gen_stats_graph['breath_hold'],max_water_depth

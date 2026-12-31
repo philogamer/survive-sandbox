@@ -387,6 +387,7 @@ class Character:
         #mind
         self.search_time=0
         self.memory=[]
+        self.wait_danger_memory=[]
         self.danger_memory=[]
         self.back=False
         
