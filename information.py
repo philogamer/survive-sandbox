@@ -261,6 +261,27 @@ class Character:
             self.x=later_pos.x
             self.y=later_pos.y
         self.pos=pygame.Vector2(self.x-self.w/2,self.y-self.w/2)
+        self.sense={
+            'check_range':['color','soft'],
+            'color_list':[],#store range know
+            'soft_list':[],#store range know
+            'food':{
+                'color':[],
+                'soft':[],
+                },
+            'old_food':{
+                'color':[],
+                'soft':[],
+                },
+            'water':{
+                'color':[],
+                'soft':[],
+                },
+            'character':{
+                'color':[],
+                'soft':[],
+                },
+        }
         self.physical={
             'soft':50,
             'color':90,

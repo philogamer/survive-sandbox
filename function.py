@@ -274,6 +274,7 @@ def born_first(msto,number):
         cha=Character(pos,pygame.Vector2(-1,-1))
         msto.characters.append(cha)
         cha.set_up()
+        sense_guess(msto,cha)
         gacha.remove(pos)
         a+=1
 def born_water(msto,size):
@@ -414,17 +415,37 @@ def depth(cha):
         cha.back=True
         cha.touch_dic['depth']=loot.copy()
 def feel_range(cha):
-    for dic in [cha.touch_dic,cha.vision_dic]:
-        for key in dic['check_range']:
-            if key in ['soft','color']:
-                space=max(round(100-cha.gen_stats_graph[key]*100),1)
-                range_list=[]
-                a=cha.gen_stats_graph[key+'_bot']
-                for i in range(round(cha.gen_stats_graph[key+'_bot'])+space,round(cha.gen_stats_graph[key+'_top'])+space,space):
-                    if i>cha.gen_stats_graph[key+'_top']: i=cha.gen_stats_graph[key+'_top']
-                    range_list.append((a,i))
-                    a=i
-                dic[key+'_list']=range_list.copy()
+    dic=cha.sense
+    for key in dic['check_range']:
+        space=max(round(100-cha.gen_stats_graph[key]*100),1)
+        range_list=[]
+        a=cha.gen_stats_graph[key+'_bot']
+        for i in range(round(cha.gen_stats_graph[key+'_bot'])+space,round(cha.gen_stats_graph[key+'_top'])+space,space):
+            if i>cha.gen_stats_graph[key+'_top']: i=cha.gen_stats_graph[key+'_top']
+            range_list.append((a,i))
+            a=i
+        dic[key+'_list']=range_list.copy()
+def sense_guess(msto,cha):
+    feel_range(cha)
+    for obj in list(cha.sense):
+        if obj in ['food']: test=msto.food_test
+        elif obj in ['water']: test=msto.water_test
+        elif obj in ['old_food']: test=msto.old_food_test
+        elif obj in ['character']: test=cha
+        else:continue
+        for key in list(cha.sense[obj]):
+            for j in cha.sense[key+'_list']:
+                if j[0]<=test.physical[key]<=j[1]:
+                    if j[0]<=msto.food_test.physical[key]<=j[1]:
+                        cha.sense[obj][key].append('food')
+                    if j[0]<=msto.old_food_test.physical[key]<=j[1]:
+                        cha.sense[obj][key].append('old_food')
+                    if j[0]<=msto.water_test.physical[key]<=j[1]:
+                        cha.sense[obj][key].append('water')
+                    if j[0]<=cha.physical[key]<=j[1]:
+                        cha.sense[obj][key].append('character')
+                    break
+    print(cha.sense)
 def sense(msto,character,depth_var):
     cha=character
     for key in list(cha.touch_dic):
@@ -433,37 +454,17 @@ def sense(msto,character,depth_var):
         if key not in ['check_range']:cha.vision_dic[key]=[]
     cha.vision=[]
     cha.touch=[]
-    feel_range(cha)
-    for i in msto.waters+msto.foods+msto.characters+msto.old_foods:
-        if i!=cha:
-            if i.rect.colliderect(cha.rect):
-                for j in cha.touch_dic['soft_list']:
-                    if j[0]<=i.physical['soft']<=j[1]:
-                        cha.touch_dic['soft'].append([i])
-                        pos=len(cha.touch_dic['soft'])-1
-                        cha.touch_dic['soft'][pos].append([])
-                        if j[0]<=msto.food_test.physical['soft']<=j[1]:
-                            cha.touch_dic['soft'][pos][1].append('food')
-                        if j[0]<=msto.old_food_test.physical['soft']<=j[1]:
-                            cha.touch_dic['soft'][pos][1].append('old_food')
-                        if j[0]<=msto.water_test.physical['soft']<=j[1]:
-                            cha.touch_dic['soft'][pos][1].append('water')
-                        if j[0]<=cha.physical['soft']<=j[1]:
-                            cha.touch_dic['soft'][pos][1].append('character')
-            if i.rect.colliderect(cha.view_rect):
-                for j in cha.vision_dic['color_list']:
-                    if j[0]<=i.physical['color']<=j[1]:
-                        cha.vision_dic['color'].append([i])
-                        pos=len(cha.vision_dic['color'])-1
-                        cha.vision_dic['color'][pos].append([])
-                        if j[0]<=msto.food_test.physical['color']<=j[1]:
-                            cha.vision_dic['color'][pos][1].append('food')
-                        if j[0]<=msto.old_food_test.physical['color']<=j[1]:
-                            cha.vision_dic['color'][pos][1].append('old_food')
-                        if j[0]<=msto.water_test.physical['color']<=j[1]:
-                            cha.vision_dic['color'][pos][1].append('water')
-                        if j[0]<=cha.physical['color']<=j[1]:
-                            cha.vision_dic['color'][pos][1].append('character')
+    for key in ['water','food','old_food','character']:
+        if key=='water': check_list=msto.waters
+        elif key=='food': check_list=msto.foods
+        elif key=='old_food': check_list=msto.old_foods
+        elif key=='character': check_list=msto.characters
+        for i in check_list:
+            if i!=cha:
+                if i.rect.colliderect(cha.rect):
+                    cha.touch_dic['soft'].append([i,cha.sense[key]['soft']])
+                if i.rect.colliderect(cha.view_rect):
+                    cha.vision_dic['color'].append([i,cha.sense[key]['color']])
                 
     if abs(cha.touch_dic['depth'][len(cha.touch_dic['depth'])-1]-depth_var)>=cha.gen_stats_graph['height']*(1-cha.gen_stats_graph['depth_feel']):
         cha.touch_dic['depth'].append(depth_var)
@@ -770,6 +771,7 @@ def birth(msto,cha,dt):
                             birth=True
                             baby=Character(0,(i.pos+cha.pos)*0.5)
                             gen_diversity(baby,cha,i)
+                            sense_guess(msto,baby)
                             msto.characters.append(baby)
                             cha.food-=cha.gen_stats_graph['birth_cost']
                             cha.water-=cha.gen_stats_graph['birth_cost']
