@@ -319,7 +319,7 @@ def life(msto,dt):
         elif cha.bar_stats['state']=='hungry': hungry(msto,cha,dt)
         elif cha.bar_stats['state']=='thirsty': thirsty(msto,cha,dt)
         elif cha.bar_stats['state']=='explore': curiousity(msto,cha,dt)
-        consider_go(cha)
+        consider_go(msto,cha)
         injury(cha,dt)
         if cha.food<=0 or cha.water<=0 or cha.age>cha.gen_stats_graph['life_span'] or drowning or cha.blood<=0:
             msto.stc.store['dead_sum']+=1
@@ -349,7 +349,7 @@ def check_state(cha):
         if cha.age>=cha.gen_stats_graph['birth_age'] and cha.timer['birth']>=cha.gen_stats_graph['birth_cooldown']:
             cha.bar_stats['state']='born'
 
-def consider_go(cha):
+def consider_go(msto,cha):
     for i in cha.wait_danger_memory:
         if not cha.rect.colliderect(i):
             cha.wait_danger_memory.remove(i)
@@ -360,7 +360,12 @@ def consider_go(cha):
         if cha.rect.colliderect(i):
             angle=random.choice(angle_choices)
             cha.direction=pygame.math.Vector2.rotate(cha.direction,angle)
+            if cha.target in (msto.characters+msto.foods+msto.old_foods+msto.waters):
+                cha.cannot_target.append(cha.target)
             break
+    for i in cha.cannot_target:
+        if i not in (msto.characters+msto.foods+msto.old_foods+msto.waters):
+            cha.cannot_target.remove(i)
 def injury(cha,dt):
     cha.blood=min(1,cha.blood)
     if cha.direction!=pygame.Vector2(0,0):
@@ -585,8 +590,10 @@ def find_and_eat(msto,cha,dt):
             for j in cha.vision_dic[key]:
                 if 'food' in j[1]:
                     i=j[0]
-                    target=i.pos
-                    break
+                    if i not in cha.cannot_target:
+                        target=i.pos 
+                        cha.target=i
+                        break
     if eat:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
@@ -677,39 +684,45 @@ def find_and_drink(msto,cha,dt):
                     i=j[0]
                     if not isinstance(i,Water):
                         if random.uniform(0,1)>0.7: continue
-                        else: break
+                        else: 
+                            if i not in cha.cannot_target:
+                                target=i.pos 
+                                cha.target=i
+                                break
                     if isinstance(i,Water) and not i.store<=0:
-                        check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
-                        direction=i.center-check
-                        if abs(direction.x)<=cha.speed*dt:
-                            cha.decided=True
-                            cha.direction=pygame.Vector2(0,direction.y)
-                        elif abs(direction.y)<=cha.speed*dt:
-                            cha.decided=True
-                            cha.direction=pygame.Vector2(direction.x,0)
-                        else:
-                            x=pygame.Vector2(cha.pos)
-                            y=pygame.Vector2(cha.pos)
-                            z=pygame.Vector2(cha.pos)
-                            while True:
-                                if direction.x>0: x+=pygame.Vector2(1,0)*cha.speed*dt
-                                else: x-=pygame.Vector2(1,0)*cha.speed*dt
-                                if i.rect.colliderect(pygame.Rect(pygame.Rect(x.x,x.y,cha.w,cha.w))):
-                                    cha.decided=True
-                                    cha.direction=pygame.Vector2(direction.x,0)
-                                    break
-                                if direction.y>0: y+=pygame.Vector2(0,1)*cha.speed*dt
-                                else: y-=pygame.Vector2(0,1)*cha.speed*dt
-                                if i.rect.colliderect(pygame.Rect(pygame.Rect(y.x,y.y,cha.w,cha.w))):
-                                    cha.decided=True
-                                    cha.direction=pygame.Vector2(0,direction.y)
-                                    break
-                                z+=pygame.math.Vector2.normalize(direction)*cha.speed*dt
-                                if i.rect.colliderect(pygame.Rect(pygame.Rect(z.x,z.y,cha.w,cha.w))):
-                                    cha.decided=True
-                                    cha.direction=pygame.Vector2(direction)
-                                    break
-                        break
+                        if i not in cha.cannot_target:
+                            cha.target=i
+                            check=cha.pos+pygame.Vector2(cha.w/2,cha.w/2)
+                            direction=i.center-check
+                            if abs(direction.x)<=cha.speed*dt:
+                                cha.decided=True
+                                cha.direction=pygame.Vector2(0,direction.y)
+                            elif abs(direction.y)<=cha.speed*dt:
+                                cha.decided=True
+                                cha.direction=pygame.Vector2(direction.x,0)
+                            else:
+                                x=pygame.Vector2(cha.pos)
+                                y=pygame.Vector2(cha.pos)
+                                z=pygame.Vector2(cha.pos)
+                                while True:
+                                    if direction.x>0: x+=pygame.Vector2(1,0)*cha.speed*dt
+                                    else: x-=pygame.Vector2(1,0)*cha.speed*dt
+                                    if i.rect.colliderect(pygame.Rect(pygame.Rect(x.x,x.y,cha.w,cha.w))):
+                                        cha.decided=True
+                                        cha.direction=pygame.Vector2(direction.x,0)
+                                        break
+                                    if direction.y>0: y+=pygame.Vector2(0,1)*cha.speed*dt
+                                    else: y-=pygame.Vector2(0,1)*cha.speed*dt
+                                    if i.rect.colliderect(pygame.Rect(pygame.Rect(y.x,y.y,cha.w,cha.w))):
+                                        cha.decided=True
+                                        cha.direction=pygame.Vector2(0,direction.y)
+                                        break
+                                    z+=pygame.math.Vector2.normalize(direction)*cha.speed*dt
+                                    if i.rect.colliderect(pygame.Rect(pygame.Rect(z.x,z.y,cha.w,cha.w))):
+                                        cha.decided=True
+                                        cha.direction=pygame.Vector2(direction)
+                                        break
+                            break
     if drink:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
@@ -769,8 +782,10 @@ def birth(msto,cha,dt):
             for j in cha.vision_dic[key]:
                 if 'character' in j[1]:
                     i=j[0]
-                    target=i.pos
-                    break
+                    if i not in cha.cannot_target:
+                        target=i.pos 
+                        cha.target=i
+                        break
                     
     if birth:
         cha.direction=pygame.Vector2(0,0)

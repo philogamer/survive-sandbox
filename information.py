@@ -380,6 +380,9 @@ class Character:
             
             'depth':[0],
         }
+        #in-game change
+        self.target=None
+        self.cannot_target=[]
         
         #born
         self.ratio_when_borned=1
