@@ -487,7 +487,7 @@ def memory(character,dt):
             count-=1
         elif cha.ignore['time'][i]>far:
             a_for_ignore=cha.ignore['list'][i]
-            far=cha.ignore['time']
+            far=cha.ignore['time'][i]
         count+=1
     if len(cha.ignore['list'])>round(cha.gen_stats_graph['ignore_capacity']):
         cha.ignore['list'].remove(a_for_ignore)
