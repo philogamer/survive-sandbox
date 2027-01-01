@@ -445,7 +445,6 @@ def sense_guess(msto,cha):
                     if j[0]<=cha.physical[key]<=j[1]:
                         cha.sense[obj][key].append('character')
                     break
-    print(cha.sense)
 def sense(msto,character,depth_var):
     cha=character
     for key in list(cha.touch_dic):
@@ -471,6 +470,20 @@ def sense(msto,character,depth_var):
     depth(cha)
 def memory(character,dt):
     cha=character
+    far=0
+    if cha.ignore['list']: a_for_ignore=cha.ignore['list'][0]
+    for i in range(len(cha.ignore['list'])):
+        if not cha.ignore['list'][i].rect.colliderect(cha.rect):
+            cha.ignore['time'][i]+=dt
+        else:
+            cha.ignore['time'][i]=0
+        if cha.ignore['time'][i]>=cha.gen_stats_graph['ignore_long']:
+            cha.ignore['list'].pop(i)
+        elif cha.ignore['time']>far:
+            a_for_ignore=cha.ignore['list'][i]
+            far=cha.ignore['time']
+    if len(cha.ignore['list'])>round(cha.gen_stats_graph['ignore_capacity']):
+        cha.ignore['list'].remove(a_for_ignore)
     for i in cha.timer['memory']:
         num=cha.timer['memory'].index(i)
         i+=dt
@@ -568,10 +581,14 @@ def find_and_eat(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
+    if cha.ignore['check_type']!='food':
+        cha.ignore['check_type']='food'
+        cha.ignore['list']=[]
+        cha.ignore['time']=[]
     for key in list(cha.touch_dic):
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if 'food' in j[1]:
+                if 'food' in j[1] and j[0] not in cha.ignore['list']:
                     if 'old_food' in j[1]:
                         if random.uniform(0,1)<0.5: continue
                     eat=True
@@ -585,6 +602,8 @@ def find_and_eat(msto,cha,dt):
                         cha.blood-=random.uniform(0.01,0.02)
                         msto.old_foods.remove(i)
                     else: 
+                        cha.ignore['list'].append(j[0])
+                        cha.ignore['time'].append(0)
                         if random.uniform(0,1)>0.7: continue
                     break
     for key in list(cha.vision_dic):
@@ -662,13 +681,19 @@ def find_and_drink(msto,cha,dt):
         if loot!=pygame.Vector2(0,0):cha.direction=pygame.math.Vector2.normalize(loot)
         else: cha.direction=pygame.Vector2(0,0)
         cha.search_time=0
+    if cha.ignore['check_type']!='water':
+        cha.ignore['check_type']='water'
+        cha.ignore['list']=[]
+        cha.ignore['time']=[]
     for key in list(cha.touch_dic):
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if 'water' in j[1]:
+                if 'water' in j[1] and j[0] not in cha.ignore['list']:
                     drink=True
                     cha.decided=False
                     if not isinstance(j[0],Water):
+                        cha.ignore['list'].append(j[0])
+                        cha.ignore['time'].append(0)
                         if random.uniform(0,1)>0.7: continue
                         else: break
                     if isinstance(j[0],Water) and j[0].store>=dt*10:
@@ -757,11 +782,17 @@ def birth(msto,cha,dt):
         loot=pygame.Vector2(random.uniform(a,b),random.uniform(c,d))
         cha.direction=pygame.math.Vector2.normalize(loot)
         cha.search_time=0
+    if cha.ignore['check_type']!='character':
+        cha.ignore['check_type']='character'
+        cha.ignore['list']=[]
+        cha.ignore['time']=[]
     for key in list(cha.touch_dic):
         if key in ['soft']:
             for j in cha.touch_dic[key]:
-                if 'character' in j[1]:
+                if 'character' in j[1] and j[0] not in cha.ignore['list']:
                     if not isinstance(j[0],Character):
+                        cha.ignore['list'].append(j[0])
+                        cha.ignore['time'].append(0)
                         birth=True
                         if random.uniform(0,1)>0.7: continue
                         else: break
@@ -814,7 +845,7 @@ def gen_diversity(cha,parent_1,parent_2):
     cha.ratio_when_borned=(c+d)*0.5
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
-        if key in ['view','color','color_top','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','danger_memory_capacity','danger_memory_long','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
+        if key in ['view','color','color_top','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','danger_memory_capacity','danger_memory_long','ignore_capacity','ignore_long','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
         elif key in ['color_bot','soft_bot','nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
             cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)

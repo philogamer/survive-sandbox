@@ -159,6 +159,8 @@ class Info:
             'memory_long':0,  
             'danger_memory_capacity':0,
             'danger_memory_long':0,
+            'ignore_capacity':0,
+            'ignore_long':0,
             'think_range':0,
             'curious_start':0,
             'curious_long':0,        
@@ -219,6 +221,8 @@ class Info:
             'memory_long':[],
             'danger_memory_capacity':[],
             'danger_memory_long':[],
+            'ignore_capacity':[],
+            'ignore_long':[],
             'think_range':[],
             'curious_start':[],
             'curious_long':[],         
@@ -352,6 +356,8 @@ class Character:
             'memory_long':120,
             'danger_memory_capacity':6,
             'danger_memory_long':120,
+            'ignore_capacity':6,
+            'ignore_long':120,
             'think_range':3,
             'curious_start':0.5,
             'curious_long':3,
@@ -413,6 +419,11 @@ class Character:
         self.memory=[]
         self.wait_danger_memory=[]
         self.danger_memory=[]
+        self.ignore={
+            'check_type':'food',
+            'list':[], 
+            'time':[],
+        }
         self.back=False
         
         #energy cost
@@ -612,6 +623,8 @@ show_graph_info={
     'memory_long':{'on':False,'script':'remember period'},
     'danger_memory_capacity':{'on':False,'script':'risk memory capacity'},
     'danger_memory_long':{'on':False,'script':'risk remember period'},
+    'ignore_capacity':{'on':False,'script':'ignore remember capacity'},
+    'ignore_long':{'on':False,'script':'ignore remember period'},
     'think_range':{'on':False,'script':'processable information'},
     'curious_start':{'on':False,'script':'curious threshold'},
     'curious_long':{'on':False,'script':'duration of curiousity'},
