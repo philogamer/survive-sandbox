@@ -101,6 +101,7 @@ class Pie:
                 'view_cost':{'percent':0.15,'pos1':(0,0),'pos2':(0,0),'script':'view'},
                 'speed_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'speed'},
                 'memory_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'memory'},
+                'instant_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'instant'},
                 'think_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'think'},
                 'height_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'height'},
                 'breath_cost':{'percent':0.85,'pos1':(0,0),'pos2':(0,0),'script':'breath hold'},
@@ -301,6 +302,7 @@ class Character:
             'view_cost':0,
             'speed_cost':0,
             'memory_cost':0,
+            'instant_cost':0,
             'think_cost':0,
             'height_cost':0,
             'breath_cost':0,
@@ -357,7 +359,7 @@ class Character:
             'danger_memory_capacity':6,
             'danger_memory_long':120,
             'ignore_capacity':6,
-            'ignore_long':120,
+            'ignore_long':10,
             'think_range':3,
             'curious_start':0.5,
             'curious_long':3,
@@ -458,20 +460,22 @@ class Character:
         base=((dic['view']**2)/(60**2)/ratio
                 +(dic['normal_speed']+dic['run_speed'])/1600
                 +(round(dic['memory_capacity'])*dic['memory_long']+round(dic['danger_memory_capacity'])*dic['danger_memory_long'])/2400
+                +round(dic['ignore_capacity'])*dic['ignore_long']/150
                 +round(dic['think_range'])*0.05
                 +0.4*(dic['height']/15)**2/ratio
                 +0.2*(dic['breath_hold']/3)**1.5/ratio**0.5
                 +0.3*dic['focus']**2/ratio
                 +3.5*dic['soft']**2/ratio*((dic['soft_top']-dic['soft_bot'])/99)
                 +1.5*dic['depth_feel']**2/ratio
-                +1.5*dic['color']**2/ratio*((dic['color_top']-dic['color_bot'])/99))/ratio*0.00155
-        divide=base*ratio/0.00155
+                +1.5*dic['color']**2/ratio*((dic['color_top']-dic['color_bot'])/99))/ratio*0.00146
+        divide=base*ratio/0.00146
         dic['normal_food_cost']=base*2
         dic['normal_water_cost']=base
         
         pie_dic['view_cost']=(dic['view']**2)/(60**2)/ratio/divide
         pie_dic['speed_cost']=(dic['normal_speed']+dic['run_speed'])/1600/divide
         pie_dic['memory_cost']=(round(dic['memory_capacity'])*dic['memory_long']+round(dic['danger_memory_capacity'])*dic['danger_memory_long'])/2400/divide
+        pie_dic['instant_cost']=round(dic['ignore_capacity'])*dic['ignore_long']/150/divide
         pie_dic['think_cost']=round(dic['think_range'])*0.05/divide
         pie_dic['height_cost']=0.4*(dic['height']/15)**2/ratio/divide
         pie_dic['breath_cost']=0.2*(dic['breath_hold']/3)**1.5/ratio**0.5/divide
@@ -623,8 +627,8 @@ show_graph_info={
     'memory_long':{'on':False,'script':'remember period'},
     'danger_memory_capacity':{'on':False,'script':'risk memory capacity'},
     'danger_memory_long':{'on':False,'script':'risk remember period'},
-    'ignore_capacity':{'on':False,'script':'ignore remember capacity'},
-    'ignore_long':{'on':False,'script':'ignore remember period'},
+    'ignore_capacity':{'on':False,'script':'instant remember capacity'},
+    'ignore_long':{'on':False,'script':'instant remember period'},
     'think_range':{'on':False,'script':'processable information'},
     'curious_start':{'on':False,'script':'curious threshold'},
     'curious_long':{'on':False,'script':'duration of curiousity'},
