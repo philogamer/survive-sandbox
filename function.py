@@ -472,7 +472,10 @@ def memory(character,dt):
     cha=character
     far=0
     if cha.ignore['list']: a_for_ignore=cha.ignore['list'][0]
-    for i in range(len(cha.ignore['list'])):
+    count=0
+    while True:
+        if count>(len(cha.ignore['list'])-1):
+            break
         if not cha.ignore['list'][i].rect.colliderect(cha.rect):
             cha.ignore['time'][i]+=dt
         else:
@@ -480,9 +483,11 @@ def memory(character,dt):
         if cha.ignore['time'][i]>=cha.gen_stats_graph['ignore_long']:
             cha.ignore['list'].pop(i)
             cha.ignore['time'].pop(i)
+            count-=1
         elif cha.ignore['time'][i]>far:
             a_for_ignore=cha.ignore['list'][i]
             far=cha.ignore['time']
+        count+=1
     if len(cha.ignore['list'])>round(cha.gen_stats_graph['ignore_capacity']):
         cha.ignore['list'].remove(a_for_ignore)
     for i in cha.timer['memory']:
