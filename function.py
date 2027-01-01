@@ -476,6 +476,7 @@ def memory(character,dt):
     while True:
         if count>(len(cha.ignore['list'])-1):
             break
+        i=count
         if not cha.ignore['list'][i].rect.colliderect(cha.rect):
             cha.ignore['time'][i]+=dt
         else:
