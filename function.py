@@ -479,7 +479,8 @@ def memory(character,dt):
             cha.ignore['time'][i]=0
         if cha.ignore['time'][i]>=cha.gen_stats_graph['ignore_long']:
             cha.ignore['list'].pop(i)
-        elif cha.ignore['time']>far:
+            cha.ignore['time'].pop(i)
+        elif cha.ignore['time'][i]>far:
             a_for_ignore=cha.ignore['list'][i]
             far=cha.ignore['time']
     if len(cha.ignore['list'])>round(cha.gen_stats_graph['ignore_capacity']):
