@@ -801,6 +801,11 @@ def birth(msto,cha,dt):
                         break
                     if isinstance(j[0],Character):
                         i=j[0]
+                        if isinstance(cha.target[0],Character):
+                            if not (i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']):
+                                cha.ignore['list'].append(j[0])
+                                cha.ignore['time'].append(0)
+                                break
                         if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
                             birth=True
                             baby=Character(0,(i.pos+cha.pos)*0.5)
