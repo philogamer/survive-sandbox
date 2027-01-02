@@ -351,7 +351,7 @@ class Character:
             'careful':0,#not really gen
             
             #size
-            'height':15,
+            'height':22,
             
             #mind
             'persistence':5,
@@ -366,8 +366,8 @@ class Character:
             'curious_long':3,
             
             #duration
-            'life_span':120,
-            'birth_age':45,
+            'life_span':240,
+            'birth_age':72,
             'birth_cooldown':3,
             
             #feel

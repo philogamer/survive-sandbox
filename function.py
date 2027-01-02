@@ -611,7 +611,6 @@ def find_and_eat(msto,cha,dt):
                     else: 
                         cha.ignore['list'].append(j[0])
                         cha.ignore['time'].append(0)
-                        if random.uniform(0,1)>0.7: continue
                     break
     for key in list(cha.vision_dic):
         if key in ['color']:
@@ -701,8 +700,6 @@ def find_and_drink(msto,cha,dt):
                     if not isinstance(j[0],Water):
                         cha.ignore['list'].append(j[0])
                         cha.ignore['time'].append(0)
-                        if random.uniform(0,1)>0.7: continue
-                        else: break
                     if isinstance(j[0],Water) and j[0].store>=dt*10:
                         i=j[0]
                         cha.water+=dt*10
@@ -801,8 +798,7 @@ def birth(msto,cha,dt):
                         cha.ignore['list'].append(j[0])
                         cha.ignore['time'].append(0)
                         birth=True
-                        if random.uniform(0,1)>0.7: continue
-                        else: break
+                        break
                     if isinstance(j[0],Character):
                         i=j[0]
                         if i!=cha and i.timer['birth']>=i.gen_stats_graph['birth_cooldown'] and i.age>=i.gen_stats_graph['birth_age'] and i.water>i.gen_stats_graph['feel_thirsty'] and i.food>i.gen_stats_graph['feel_hungry']:
@@ -853,11 +849,11 @@ def gen_diversity(cha,parent_1,parent_2):
     for i in range(len(cha.gen_stats_graph)):
         key=list(cha.gen_stats_graph)[i]
         if key in ['view','color','color_top','soft','soft_top','depth_feel','normal_speed','breath_hold','focus','height','memory_capacity','memory_long','danger_memory_capacity','danger_memory_long','ignore_capacity','ignore_long','think_range','feel_full_food','feel_full_water','feel_hungry','feel_thirsty','birth_cost']:#nerf
-            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))*cha.ratio_when_borned,0.01)
+            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]/a.ratio_when_borned+b.gen_stats_graph[key]/b.ratio_when_borned)*0.5*(1+random.uniform(-0.2,0.2))*cha.ratio_when_borned,0.01)
         elif key in ['color_bot','soft_bot','nerf_ratio','bad_hungry','bad_thirsty']:#enlagrge
-            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.5,0.5))/cha.ratio_when_borned,0.01)
+            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]*a.ratio_when_borned+b.gen_stats_graph[key]*b.ratio_when_borned)*0.5*(1+random.uniform(-0.2,0.2))/cha.ratio_when_borned,0.01)
         else:
-            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]+b.gen_stats_graph[key])*0.5*(1+random.uniform(-0.5,0.5)),0.01)
+            cha.gen_stats_graph[key]=max((a.gen_stats_graph[key]+b.gen_stats_graph[key])*0.5*(1+random.uniform(-0.2,0.2)),0.01)
         if key=='nerf_ratio':
             cha.gen_stats_graph[key]=min(cha.gen_stats_graph[key],0.99) 
     for i in range(len(cha.pie_gen_stats)):
