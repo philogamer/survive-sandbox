@@ -625,7 +625,7 @@ def find_and_eat(msto,cha,dt):
     if eat:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
-        if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+        if target!=cha.pos: cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
         if cha.food<cha.gen_stats_graph['bad_hungry'] and cha.water<cha.gen_stats_graph['bad_thirsty']:
             cha.speed=cha.gen_stats_graph['run_speed']*(1-cha.gen_stats_graph['nerf_ratio'])
         else:
@@ -760,7 +760,7 @@ def find_and_drink(msto,cha,dt):
     if drink:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
-        if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+        if target!=cha.pos: cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
         if cha.food<cha.gen_stats_graph['bad_hungry'] and cha.water<cha.gen_stats_graph['bad_thirsty']:
             cha.speed=cha.gen_stats_graph['run_speed']*(1-cha.gen_stats_graph['nerf_ratio'])
         else:
@@ -831,7 +831,7 @@ def birth(msto,cha,dt):
     if birth:
         cha.direction=pygame.Vector2(0,0)
     elif target!=pygame.Vector2(-10,-10):
-        if cha.direction!=pygame.Vector2(0,0): cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
+        if target!=cha.pos: cha.direction=pygame.math.Vector2.normalize(target-cha.pos)
     else: cha.search_time+=dt
     cha.gen_stats_graph['ratio_move_cost']=((cha.speed)/100)*1.5/cha.ratio_when_borned
     if not birth:
