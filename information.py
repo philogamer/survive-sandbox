@@ -4,6 +4,7 @@ import math
 pygame.init()
 pygame.mixer.init()
 pygame.font.init()
+from link_assets import resource_path
 screen=pygame.display.set_mode((1400,700))
 transparentscreen=pygame.Surface((1400,700), pygame.SRCALPHA)
 settingscreen=pygame.Surface((1400,700), pygame.SRCALPHA)
@@ -256,7 +257,7 @@ class Character:
     def __init__(self,pos,later_pos):
         #setup
         self.w=30
-        self.img='assets/character.png'
+        self.img=resource_path('assets/character.png')
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.w))
         mid=pygame.Vector2(550,100)
@@ -503,7 +504,7 @@ class Water:
     def __init__(self,pos,width,height):
         self.w=width
         self.h=height
-        self.img='assets/water.png'
+        self.img=resource_path('assets/water.png')
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.h))
         self.pos=pos
@@ -535,7 +536,7 @@ class Water:
 class Food:
     def __init__(self,pos):
         self.w=30
-        self.img='assets/food.png'
+        self.img=resource_path('assets/food.png')
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.w))
         self.pos=pos
@@ -553,7 +554,7 @@ class Food:
 class Old_food:
     def __init__(self,pos):
         self.w=30
-        self.img='assets/old_food.png'
+        self.img=resource_path('assets/old_food.png')
         self.img=pygame.image.load(self.img).convert_alpha()
         self.img=pygame.transform.scale(self.img,(self.w,self.w))
         self.pos=pos

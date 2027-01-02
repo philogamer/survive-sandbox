@@ -5,7 +5,7 @@ from information import *
 pygame.init()
 pygame.mixer.init()
 pygame.font.init()
-font=pygame.font.Font('font.ttf',30)
+font=pygame.font.Font(resource_path('assets/font.ttf'),30)
 
 def write(text,font,color,position,screen):
     screen.blit(font.render(text,True,color),position)
